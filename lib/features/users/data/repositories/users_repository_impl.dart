@@ -1,10 +1,10 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
-import '../../domain/entities/user.dart';
+import '../../../../core/entities/user.dart';
 import '../../domain/repositories/users_repository.dart';
 import '../datasources/users_remote_data_source.dart';
-import '../models/user_model.dart';
+import '../../../../core/models/user_model.dart';
 
 class UsersRepositoryImpl implements IUsersRepository {
   final UsersRemoteDataSource remoteDataSource;
@@ -12,9 +12,10 @@ class UsersRepositoryImpl implements IUsersRepository {
   UsersRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<Either<Failure, List<User>>> getUsersByCompany(int companyId) async {
+  Future<Either<Failure, List<User>>> getUsersByCompany(String companyId) async {
     try {
-      final models = await remoteDataSource.getUsersByCompany(companyId);
+      final parsedId = int.tryParse(companyId) ?? 0;
+      final models = await remoteDataSource.getUsersByCompany(parsedId);
       return Right(models.cast<User>());
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -36,9 +37,10 @@ class UsersRepositoryImpl implements IUsersRepository {
   }
 
   @override
-  Future<Either<Failure, User>> getUserDetails(int userId) async {
+  Future<Either<Failure, User>> getUserDetails(String userId) async {
     try {
-      final model = await remoteDataSource.getUserDetails(userId);
+      final parsedId = int.tryParse(userId) ?? 0;
+      final model = await remoteDataSource.getUserDetails(parsedId);
       return Right(model);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -74,9 +76,10 @@ class UsersRepositoryImpl implements IUsersRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> deleteUser(int userId) async {
+  Future<Either<Failure, Unit>> deleteUser(String userId) async {
     try {
-      await remoteDataSource.deleteUser(userId);
+      final parsedId = int.tryParse(userId) ?? 0;
+      await remoteDataSource.deleteUser(parsedId);
       return const Right(unit);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
@@ -86,9 +89,10 @@ class UsersRepositoryImpl implements IUsersRepository {
   }
 
   @override
-  Future<Either<Failure, Unit>> updateUserPermissions(int userId, List<String> permissions) async {
+  Future<Either<Failure, Unit>> updateUserPermissions(String userId, List<String> permissions) async {
     try {
-      await remoteDataSource.updateUserPermissions(userId, permissions);
+      final parsedId = int.tryParse(userId) ?? 0;
+      await remoteDataSource.updateUserPermissions(parsedId, permissions);
       return const Right(unit);
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));

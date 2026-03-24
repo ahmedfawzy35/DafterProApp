@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/error/failures.dart';
-import '../entities/user.dart';
+import '../../../../core/entities/user.dart';
 import '../entities/auth_tokens.dart';
 
 abstract class AuthRepository {

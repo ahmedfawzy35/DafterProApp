@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import '../../domain/entities/user.dart';
+import '../../../../core/entities/user.dart';
 import '../../domain/usecases/user_usecases.dart';
 import '../../../../core/constants/app_strings.dart';
 
@@ -35,7 +35,7 @@ class UserController extends GetxController {
   // قائمة الأدوار المجلوبة من السيرفر
   final availableRoles = <String>[].obs;
 
-  int? currentCompanyId;
+  String? currentCompanyId;
 
   void searchUsers(String query) {
     if (query.isEmpty) {
@@ -50,7 +50,7 @@ class UserController extends GetxController {
   }
 
   /// جلب مستخدمي شركة محددة بواسطة companyId (للسوبر أدمن)
-  Future<void> fetchCompanyUsers(int companyId) async {
+  Future<void> fetchCompanyUsers(String companyId) async {
     currentCompanyId = companyId;
     isLoading.value = true;
     try {
@@ -189,7 +189,7 @@ class UserController extends GetxController {
     }
   }
 
-  Future<void> deleteUser(int userId) async {
+  Future<void> deleteUser(String userId) async {
     isOperationLoading.value = true;
     try {
       final result = await deleteUserUseCase(userId);
@@ -214,7 +214,7 @@ class UserController extends GetxController {
     }
   }
 
-  Future<void> updateUserPermissions(int userId, List<String> permissions) async {
+  Future<void> updateUserPermissions(String userId, List<String> permissions) async {
     isOperationLoading.value = true;
     try {
       final result = await updateUserPermissionsUseCase(userId, permissions);

@@ -1,7 +1,7 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/network/api_handler.dart';
 import '../../../../core/network/dio_client.dart';
-import '../models/user_model.dart';
+import '../../../../core/models/user_model.dart';
 
 abstract class UsersRemoteDataSource {
   /// جلب مستخدمي الشركة بواسطة companyId

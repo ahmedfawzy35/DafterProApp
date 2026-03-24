@@ -148,7 +148,7 @@ class SystemDashboardScreen extends GetView<SystemDashboardController> {
                                     const SizedBox(width: 12),
                                     InkWell(
                                       onTap: () => controller.closeTab(tab.id),
-                                      hoverColor: Colors.red.withOpacity(0.1),
+                                      hoverColor: Colors.red.withValues(alpha: 0.1),
                                       borderRadius: BorderRadius.circular(50),
                                       child: Padding(
                                         padding: const EdgeInsets.all(4.0),

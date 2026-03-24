@@ -1,5 +1,7 @@
+// ignore_for_file: constant_identifier_names
 class Routes {
   static const String HOME = '/';
+  static const String SPLASH = '/splash';
   static const String LOGIN = '/login';
   static const String COMPANY = '/company';
   static const String COMPANY_FORM = '/company-form';

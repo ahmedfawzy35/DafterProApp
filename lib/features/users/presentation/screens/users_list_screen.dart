@@ -19,7 +19,7 @@ class _UsersListScreenState extends State<UsersListScreen> {
   void initState() {
     super.initState();
     if (Get.arguments != null && Get.arguments['companyId'] != null) {
-      final companyId = Get.arguments['companyId'] as int;
+      final companyId = Get.arguments['companyId'].toString();
       controller.fetchCompanyUsers(companyId);
     }
   }
@@ -83,7 +83,7 @@ class _UsersListScreenState extends State<UsersListScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                     decoration: BoxDecoration(
-                                      color: user.isActive ? Colors.green.withOpacity(0.1) : Colors.red.withOpacity(0.1),
+                                      color: user.isActive ? Colors.green.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Text(

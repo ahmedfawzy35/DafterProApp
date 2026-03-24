@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'app_routes.dart';
 import '../bindings/auth_binding.dart';
+import '../features/auth/bindings/splash_binding.dart';
+import '../features/auth/presentation/screens/splash_screen.dart';
 import '../features/auth/presentation/screens/login_screen.dart';
 import '../features/companies/presentation/screens/company_screen.dart';
 import '../features/companies/presentation/screens/company_form_screen.dart';
@@ -16,6 +18,11 @@ import '../features/users/presentation/screens/permissions_screen.dart';
 
 class AppPages {
   static final routes = [
+    GetPage(
+      name: Routes.SPLASH,
+      page: () => const SplashScreen(),
+      binding: SplashBinding(),
+    ),
     GetPage(
       name: Routes.HOME,
       page: () => const CompanyScreen(),

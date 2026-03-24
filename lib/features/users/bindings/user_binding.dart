@@ -5,28 +5,29 @@ import '../data/datasources/users_remote_data_source.dart';
 import '../data/repositories/users_repository_impl.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/network/api_handler.dart';
+import '../domain/repositories/users_repository.dart';
 
 class UserBinding extends Bindings {
   @override
   void dependencies() {
     // Data Layer
-    Get.lazyPut(() => UsersRemoteDataSourceImpl(
+    Get.lazyPut<UsersRemoteDataSource>(() => UsersRemoteDataSourceImpl(
           dioClient: Get.find<DioClient>(),
           apiHandler: Get.find<ApiHandler>(),
         ));
-    Get.lazyPut(() => UsersRepositoryImpl(
-          remoteDataSource: Get.find<UsersRemoteDataSourceImpl>(),
+    Get.lazyPut<IUsersRepository>(() => UsersRepositoryImpl(
+          remoteDataSource: Get.find<UsersRemoteDataSource>(),
         ));
 
     // Use Cases
-    Get.lazyPut(() => GetCompanyUsersUseCase(Get.find<UsersRepositoryImpl>()));
-    Get.lazyPut(() => GetMyCompanyUsersUseCase(Get.find<UsersRepositoryImpl>()));
-    Get.lazyPut(() => GetUserDetailsUseCase(Get.find<UsersRepositoryImpl>()));
-    Get.lazyPut(() => CreateUserUseCase(Get.find<UsersRepositoryImpl>()));
-    Get.lazyPut(() => UpdateUserUseCase(Get.find<UsersRepositoryImpl>()));
-    Get.lazyPut(() => DeleteUserUseCase(Get.find<UsersRepositoryImpl>()));
-    Get.lazyPut(() => UpdateUserPermissionsUseCase(Get.find<UsersRepositoryImpl>()));
-    Get.lazyPut(() => GetAvailableRolesUseCase(Get.find<UsersRepositoryImpl>()));
+    Get.lazyPut(() => GetCompanyUsersUseCase(Get.find<IUsersRepository>()));
+    Get.lazyPut(() => GetMyCompanyUsersUseCase(Get.find<IUsersRepository>()));
+    Get.lazyPut(() => GetUserDetailsUseCase(Get.find<IUsersRepository>()));
+    Get.lazyPut(() => CreateUserUseCase(Get.find<IUsersRepository>()));
+    Get.lazyPut(() => UpdateUserUseCase(Get.find<IUsersRepository>()));
+    Get.lazyPut(() => DeleteUserUseCase(Get.find<IUsersRepository>()));
+    Get.lazyPut(() => UpdateUserPermissionsUseCase(Get.find<IUsersRepository>()));
+    Get.lazyPut(() => GetAvailableRolesUseCase(Get.find<IUsersRepository>()));
 
     // Controller
     Get.lazyPut(() => UserController(

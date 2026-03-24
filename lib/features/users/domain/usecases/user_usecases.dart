@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/error/failures.dart';
-import '../entities/user.dart';
+import '../../../../core/entities/user.dart';
 import '../repositories/users_repository.dart';
 
 class GetCompanyUsersUseCase {
@@ -8,7 +8,7 @@ class GetCompanyUsersUseCase {
   GetCompanyUsersUseCase(this.repository);
 
   /// جلب مستخدمي شركة بالاي دي (للسوبر أدمن)
-  Future<Either<Failure, List<User>>> call(int companyId) {
+  Future<Either<Failure, List<User>>> call(String companyId) {
     return repository.getUsersByCompany(companyId);
   }
 }
@@ -27,7 +27,7 @@ class GetUserDetailsUseCase {
   final IUsersRepository repository;
   GetUserDetailsUseCase(this.repository);
 
-  Future<Either<Failure, User>> call(int userId) {
+  Future<Either<Failure, User>> call(String userId) {
     return repository.getUserDetails(userId);
   }
 }
@@ -54,7 +54,7 @@ class DeleteUserUseCase {
   final IUsersRepository repository;
   DeleteUserUseCase(this.repository);
 
-  Future<Either<Failure, Unit>> call(int userId) {
+  Future<Either<Failure, Unit>> call(String userId) {
     return repository.deleteUser(userId);
   }
 }
@@ -63,7 +63,7 @@ class UpdateUserPermissionsUseCase {
   final IUsersRepository repository;
   UpdateUserPermissionsUseCase(this.repository);
 
-  Future<Either<Failure, Unit>> call(int userId, List<String> permissions) {
+  Future<Either<Failure, Unit>> call(String userId, List<String> permissions) {
     return repository.updateUserPermissions(userId, permissions);
   }
 }

@@ -2,7 +2,7 @@ import '../../../../core/network/api_handler.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../models/token_model.dart';
-import '../models/user_model.dart';
+import '../../../../core/models/user_model.dart';
 
 abstract class AuthRemoteDataSource {
   Future<TokenModel> login(String email, String password);

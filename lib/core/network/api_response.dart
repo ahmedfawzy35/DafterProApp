@@ -13,7 +13,7 @@ class ApiResponse<T> {
 
   factory ApiResponse.fromJson(Map<String, dynamic> json, T Function(dynamic)? fromJsonT) {
     return ApiResponse<T>(
-      isSuccess: json['isSuccess'] as bool? ?? json['success'] as bool? ?? true,
+      isSuccess: json['isSuccess'] as bool? ?? json['success'] as bool? ?? false,
       message: json['message'] as String?,
       data: json['data'] != null && fromJsonT != null ? fromJsonT(json['data']) : null,
       errors: (json['errors'] as List<dynamic>?)?.map((e) => e.toString()).toList(),

@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:dio/io.dart';
 import '../constants/api_constants.dart';
 import '../services/secure_storage_service.dart';
 import 'auth_interceptor.dart';
@@ -36,6 +38,15 @@ class DioClient {
           compact: true,
           maxWidth: 90,
         ),
+      );
+      
+      // Accept Self-Signed Dev Certificates
+      dio.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          final client = HttpClient();
+          client.badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+          return client;
+        },
       );
     }
   }

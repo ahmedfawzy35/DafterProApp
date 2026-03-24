@@ -10,6 +10,8 @@ import 'core/theme/app_theme.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/localization/app_translations.dart';
 import 'core/localization/localization_controller.dart';
+import 'core/services/cache_service.dart';
+import 'core/config/env_config.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -28,7 +30,7 @@ void main() async {
       title: 'Dafter Pro',
     );
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.maximize();
+      await windowManager.setFullScreen(true);
       await windowManager.show();
       await windowManager.focus();
     });
@@ -41,9 +43,16 @@ void main() async {
   final sharedPrefs = await SharedPreferences.getInstance();
   Get.put<SharedPreferences>(sharedPrefs, permanent: true);
 
+  // Inject CacheService globally 
+  Get.put<CacheService>(CacheService(sharedPrefs), permanent: true);
+
   // Inject and initialize LocalizationController right away
   Get.put<LocalizationController>(LocalizationController(sharedPrefs),
       permanent: true);
+
+  // Setup Environment
+  EnvConfig.setEnvironment(Environment.dev); // Change to config-based logic if needed
+
 
   runApp(const DafterProApp());
 }
@@ -71,7 +80,7 @@ class DafterProApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         initialBinding: InitialBinding(),
-        initialRoute: Routes.LOGIN,
+        initialRoute: Routes.SPLASH,
         getPages: AppPages.routes,
         theme: AppTheme.lightTheme(isArabic),
         darkTheme: AppTheme.darkTheme(isArabic),

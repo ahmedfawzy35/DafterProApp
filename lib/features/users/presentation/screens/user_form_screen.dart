@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter/services.dart';
 import '../controllers/user_controller.dart';
-import '../../domain/entities/user.dart';
+import '../../../../core/entities/user.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
 import '../../../../shared/widgets/primary_button.dart';
 
@@ -22,17 +22,17 @@ class _UserFormScreenState extends State<UserFormScreen> {
   final _passwordController = TextEditingController();
 
   User? _editingUser;
-  int? _companyId;
+  String? _companyId;
   bool _isViewMode = false;
 
   @override
   void initState() {
     super.initState();
     if (Get.arguments != null) {
-      _companyId = Get.arguments['companyId'] as int?;
+      _companyId = Get.arguments['companyId']?.toString();
       if (Get.arguments['user'] != null) {
         _editingUser = Get.arguments['user'] as User;
-        _userNameController.text = _editingUser!.userName ?? '';
+        _userNameController.text = _editingUser!.userName;
         _emailController.text = _editingUser!.email ?? '';
         _roleController.text = _editingUser!.role;
         _isViewMode = false; // يفتح مباشرة في وضع التعديل
@@ -70,9 +70,9 @@ class _UserFormScreenState extends State<UserFormScreen> {
     HapticFeedback.mediumImpact();
 
     final user = User(
-      id: _editingUser?.id ?? 0,
+      id: _editingUser?.id ?? '',
       email: _emailController.text.trim(),
-      userName: _userNameController.text.trim().isNotEmpty
+      name: _userNameController.text.trim().isNotEmpty
           ? _userNameController.text.trim()
           : null,
       roles: [_roleController.text.trim()],
@@ -128,7 +128,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        _infoRow('Username'.tr, _editingUser!.userName ?? 'N/A'),
+        _infoRow('Username'.tr, _editingUser!.userName.isNotEmpty ? _editingUser!.userName : 'N/A'),
         _infoRow('Email'.tr, _editingUser!.email ?? 'N/A'),
         _infoRow('Roles'.tr, _editingUser!.roles?.join(', ') ?? 'N/A'),
       ],

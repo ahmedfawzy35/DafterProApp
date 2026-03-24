@@ -13,10 +13,7 @@ class ApiHandler {
       final response = await call;
       final apiResponse = ApiResponse<T>.fromJson(response.data, converter);
 
-      if (apiResponse.isSuccess ||
-          (response.statusCode != null &&
-              response.statusCode! >= 200 &&
-              response.statusCode! < 300)) {
+      if (apiResponse.isSuccess) {
         if (apiResponse.data == null && T == String) {
           return '' as T;
         }

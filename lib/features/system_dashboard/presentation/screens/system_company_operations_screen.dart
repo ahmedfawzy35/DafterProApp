@@ -51,12 +51,12 @@ class SystemCompanyOperationsScreen extends GetView<CompanyOperationsController>
   Widget _buildCompanyHeader(BuildContext context, Company company) {
     return Container(
       padding: const EdgeInsets.all(24.0),
-      color: Theme.of(context).primaryColor.withOpacity(0.05),
+      color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
       child: Row(
         children: [
           CircleAvatar(
             radius: 40,
-            backgroundColor: Theme.of(context).primaryColor.withOpacity(0.2),
+            backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0.2),
             child: Text(
               company.name?.substring(0, 1).toUpperCase() ?? '?',
               style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Theme.of(context).primaryColor),
@@ -92,7 +92,7 @@ class SystemCompanyOperationsScreen extends GetView<CompanyOperationsController>
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: isActive ? Colors.green.withOpacity(0.1) : Colors.orange.withOpacity(0.1),
+                color: isActive ? Colors.green.withValues(alpha: 0.1) : Colors.orange.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: isActive ? Colors.green : Colors.orange),
               ),
@@ -118,9 +118,9 @@ class SystemCompanyOperationsScreen extends GetView<CompanyOperationsController>
     final userController = Get.find<UserController>();
 
     // جلب المستخدمين عند بناء التابة إذا لم تُجلب بعد
-    if (userController.currentCompanyId != company.id && company.id != null) {
+    if (userController.currentCompanyId != company.id.toString()) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        userController.fetchCompanyUsers(company.id!);
+        userController.fetchCompanyUsers(company.id.toString());
       });
     }
 
@@ -135,7 +135,7 @@ class SystemCompanyOperationsScreen extends GetView<CompanyOperationsController>
               ElevatedButton.icon(
                 onPressed: () => Get.toNamed(
                   Routes.USER_FORM,
-                  arguments: {'companyId': company.id},
+                  arguments: {'companyId': company.id.toString()},
                 ),
                 icon: const Icon(Icons.person_add),
                 label: const Text('Add User'),
@@ -182,11 +182,11 @@ class SystemCompanyOperationsScreen extends GetView<CompanyOperationsController>
                   child: ListTile(
                     leading: CircleAvatar(
                       child: Text(
-                        (user.userName ?? user.email ?? '?')[0].toUpperCase(),
+                        (user.userName.isNotEmpty ? user.userName : (user.email ?? '?'))[0].toUpperCase(),
                       ),
                     ),
                     title: Text(
-                      user.userName ?? user.email ?? 'Unknown User',
+                      user.userName.isNotEmpty ? user.userName : (user.email ?? 'Unknown User'),
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     subtitle: Text(
@@ -200,7 +200,7 @@ class SystemCompanyOperationsScreen extends GetView<CompanyOperationsController>
                         if (val == 'edit') {
                           Get.toNamed(Routes.USER_FORM, arguments: {
                             'user': user,
-                            'companyId': company.id,
+                            'companyId': company.id.toString(),
                           });
                         } else if (val == 'permissions') {
                           Get.toNamed(Routes.USER_PERMISSIONS, arguments: {'user': user});
@@ -299,7 +299,7 @@ class SystemCompanyOperationsScreen extends GetView<CompanyOperationsController>
                             children: features
                                 .map((f) => Chip(
                                       label: Text(f, style: const TextStyle(fontSize: 11)),
-                                      backgroundColor: Colors.blue.withOpacity(0.1),
+                                      backgroundColor: Colors.blue.withValues(alpha: 0.1),
                                     ))
                                 .toList(),
                           ),

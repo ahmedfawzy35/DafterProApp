@@ -1,6 +1,7 @@
+import '../config/env_config.dart';
+
 class ApiConstants {
-  static const String baseUrl =
-      'https://localhost:7199'; // Update with real backend URL
+  static String get baseUrl => EnvConfig.baseUrl;
 
   // Auth Endpoints
   static const String login = '/api/v1/Auth/login';

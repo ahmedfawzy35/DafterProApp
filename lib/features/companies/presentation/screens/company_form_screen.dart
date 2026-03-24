@@ -121,14 +121,14 @@ class _CompanyFormScreenState extends State<CompanyFormScreen> {
                   value: _hasBranches,
                   onChanged: (val) => setState(() => _hasBranches = val),
                   contentPadding: EdgeInsets.zero,
-                  activeColor: Theme.of(context).primaryColor,
+                  activeThumbColor: Theme.of(context).primaryColor,
                 ),
                 SwitchListTile(
                   title: const Text('Manage Inventory?', style: TextStyle(fontWeight: FontWeight.w600)),
                   value: _manageInventory,
                   onChanged: (val) => setState(() => _manageInventory = val),
                   contentPadding: EdgeInsets.zero,
-                  activeColor: Theme.of(context).primaryColor,
+                  activeThumbColor: Theme.of(context).primaryColor,
                 ),
                 const SizedBox(height: 48),
                 PrimaryButton(

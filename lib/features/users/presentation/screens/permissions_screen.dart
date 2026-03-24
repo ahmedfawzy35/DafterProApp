@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/user_controller.dart';
-import '../../domain/entities/user.dart';
+import '../../../../core/entities/user.dart';
 
 /// شاشة إدارة أدوار المستخدم
 /// تجلب قائمة الأدوار الحقيقية من: GET /api/v1/Roles
@@ -166,7 +166,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
               }
               return ListView.separated(
                 itemCount: controller.availableRoles.length,
-                separatorBuilder: (_, __) => const Divider(height: 1),
+                separatorBuilder: (_, index) => const Divider(height: 1),
                 itemBuilder: (context, index) {
                   final roleName = controller.availableRoles[index];
                   final isSelected = _selectedRoles.contains(roleName);

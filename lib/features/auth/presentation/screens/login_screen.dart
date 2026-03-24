@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../shared/widgets/primary_button.dart';
 import '../../../../shared/widgets/custom_text_field.dart';
-import '../../../../core/services/secure_storage_service.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../controllers/auth_controller.dart';
 
@@ -21,17 +20,8 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    // Pre-populate fields and trigger auto-login if "Remember Me" was set
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final email = await Get.find<SecureStorageService>().getToken('saved_email');
-      final pass = await Get.find<SecureStorageService>().getToken('saved_password');
-      if (email != null && pass != null && mounted) {
-        emailController.text = email;
-        passwordController.text = pass;
-        // Auto-login: trigger login automatically with saved credentials
-        controller.login(email, pass);
-      }
-    });
+    // Fields are deliberately left empty unless the user logs out and unchecks remember me
+    // because auto-login is now handled in the splash screen
   }
 
   @override
