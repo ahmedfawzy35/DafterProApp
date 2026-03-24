@@ -1,0 +1,20 @@
+import 'package:dartz/dartz.dart';
+import '../../../../core/error/failures.dart';
+import '../entities/user.dart';
+
+abstract class IUsersRepository {
+  /// جلب مستخدمي شركة محددة بواسطة companyId (للسوبر أدمن والأدمن)
+  Future<Either<Failure, List<User>>> getUsersByCompany(int companyId);
+
+  /// جلب مستخدمي الشركة بناءً على المستخدم الحالي (من JWT)
+  Future<Either<Failure, List<User>>> getMyCompanyUsers();
+
+  /// جلب الأدوار المتاحة في النظام — GET /api/v1/Roles
+  Future<Either<Failure, List<String>>> getAvailableRoles();
+
+  Future<Either<Failure, User>> getUserDetails(int userId);
+  Future<Either<Failure, User>> createUser(User user, String password);
+  Future<Either<Failure, Unit>> updateUser(User user);
+  Future<Either<Failure, Unit>> deleteUser(int userId);
+  Future<Either<Failure, Unit>> updateUserPermissions(int userId, List<String> permissions);
+}
