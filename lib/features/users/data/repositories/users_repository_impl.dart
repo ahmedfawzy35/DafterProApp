@@ -112,4 +112,16 @@ class UsersRepositoryImpl implements IUsersRepository {
       return const Left(ServerFailure('An unexpected error occurred.'));
     }
   }
+
+  @override
+  Future<Either<Failure, List<Map<String, dynamic>>>> getAvailableBranches() async {
+    try {
+      final branches = await remoteDataSource.getAvailableBranches();
+      return Right(branches);
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    } catch (_) {
+      return const Left(ServerFailure('An unexpected error occurred.'));
+    }
+  }
 }

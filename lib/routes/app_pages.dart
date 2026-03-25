@@ -15,6 +15,8 @@ import '../features/users/bindings/user_binding.dart';
 import '../features/users/presentation/screens/users_list_screen.dart';
 import '../features/users/presentation/screens/user_form_screen.dart';
 import '../features/users/presentation/screens/permissions_screen.dart';
+import '../features/system_dashboard/presentation/controllers/company_operations_controller.dart';
+import '../features/subscriptions/presentation/bindings/subscriptions_binding.dart';
 
 class AppPages {
   static final routes = [
@@ -49,7 +51,11 @@ class AppPages {
     GetPage(
       name: Routes.SYSTEM_COMPANY_OPERATIONS,
       page: () => const SystemCompanyOperationsScreen(),
-      binding: UserBinding(),
+      binding: BindingsBuilder(() {
+        UserBinding().dependencies();
+        SubscriptionsBinding().dependencies();
+        Get.lazyPut(() => CompanyOperationsController(), fenix: true);
+      }),
     ),
     GetPage(
       name: Routes.USERS_LIST,

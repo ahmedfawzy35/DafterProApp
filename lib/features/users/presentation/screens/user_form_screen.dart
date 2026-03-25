@@ -23,11 +23,16 @@ class _UserFormScreenState extends State<UserFormScreen> {
 
   User? _editingUser;
   String? _companyId;
+  String? _selectedBranchId;
   bool _isViewMode = false;
 
   @override
   void initState() {
     super.initState();
+    // Fetch available roles and branches
+    if (controller.availableRoles.isEmpty) controller.fetchAvailableRoles();
+    if (controller.availableBranches.isEmpty) controller.fetchAvailableBranches();
+
     if (Get.arguments != null) {
       _companyId = Get.arguments['companyId']?.toString();
       if (Get.arguments['user'] != null) {
@@ -35,6 +40,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
         _userNameController.text = _editingUser!.userName;
         _emailController.text = _editingUser!.email ?? '';
         _roleController.text = _editingUser!.role;
+        _selectedBranchId = _editingUser!.branchId?.toString();
         _isViewMode = false; // يفتح مباشرة في وضع التعديل
       }
     }
@@ -77,6 +83,7 @@ class _UserFormScreenState extends State<UserFormScreen> {
           : null,
       roles: [_roleController.text.trim()],
       companyId: _companyId,
+      branchId: _selectedBranchId,
     );
 
     if (_editingUser == null) {
@@ -174,11 +181,56 @@ class _UserFormScreenState extends State<UserFormScreen> {
                 keyboardType: TextInputType.emailAddress,
               ),
               const SizedBox(height: 16),
-              CustomTextField(
-                controller: _roleController,
-                label: 'Role'.tr,
-                hint: 'Admin, HR, Accountant...',
-              ),
+              Obx(() {
+                 final roleValue = _roleController.text.isNotEmpty && controller.availableRoles.contains(_roleController.text) 
+                    ? _roleController.text 
+                    : null;
+                 return DropdownButtonFormField<String>(
+                   key: ValueKey('role_\${controller.availableRoles.length}'),
+                   initialValue: roleValue,
+                decoration: InputDecoration(
+                  labelText: 'Role'.tr,
+                  border: const OutlineInputBorder(),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                ),
+                hint: Text('Select Role'.tr),
+                items: controller.availableRoles.map((role) {
+                  return DropdownMenuItem<String>(
+                    value: role,
+                    child: Text(role),
+                  );
+                }).toList(),
+                onChanged: (val) {
+                  if (val != null) _roleController.text = val;
+                },
+                validator: (val) => val == null || val.isEmpty ? 'Role is required'.tr : null,
+              );}),
+              const SizedBox(height: 16),
+              Obx(() {
+                 final branchValue = _selectedBranchId != null && controller.availableBranches.any((b) => b['id']?.toString() == _selectedBranchId)
+                    ? _selectedBranchId
+                    : null;
+                 return DropdownButtonFormField<String>(
+                   key: ValueKey('branch_\${controller.availableBranches.length}'),
+                   initialValue: branchValue,
+                decoration: InputDecoration(
+                  labelText: 'Branch'.tr,
+                  border: const OutlineInputBorder(),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                ),
+                hint: Text('Select Branch'.tr),
+                items: controller.availableBranches.map((branch) {
+                  final id = branch['id']?.toString() ?? '';
+                  final name = branch['name'] ?? branch['branchName'] ?? branch['nameAr'] ?? 'Branch $id';
+                  return DropdownMenuItem<String>(
+                    value: id,
+                    child: Text(name),
+                  );
+                }).toList(),
+                onChanged: (val) {
+                  setState(() { _selectedBranchId = val; });
+                },
+              );}),
               if (_editingUser == null) ...[
                 const SizedBox(height: 16),
                 CustomTextField(

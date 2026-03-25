@@ -30,7 +30,7 @@ void main() async {
       title: 'Dafter Pro',
     );
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.setFullScreen(true);
+      await windowManager.maximize();
       await windowManager.show();
       await windowManager.focus();
     });

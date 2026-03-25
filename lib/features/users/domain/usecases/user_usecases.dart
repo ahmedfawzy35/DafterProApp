@@ -77,3 +77,12 @@ class GetAvailableRolesUseCase {
     return repository.getAvailableRoles();
   }
 }
+
+class GetAvailableBranchesUseCase {
+  final IUsersRepository repository;
+  GetAvailableBranchesUseCase(this.repository);
+
+  Future<Either<Failure, List<Map<String, dynamic>>>> call() {
+    return repository.getAvailableBranches();
+  }
+}

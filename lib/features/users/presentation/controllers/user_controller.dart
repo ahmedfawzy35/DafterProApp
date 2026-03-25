@@ -12,6 +12,7 @@ class UserController extends GetxController {
   final DeleteUserUseCase deleteUserUseCase;
   final UpdateUserPermissionsUseCase updateUserPermissionsUseCase;
   final GetAvailableRolesUseCase getAvailableRolesUseCase;
+  final GetAvailableBranchesUseCase getAvailableBranchesUseCase;
 
   UserController({
     required this.getCompanyUsersUseCase,
@@ -22,6 +23,7 @@ class UserController extends GetxController {
     required this.deleteUserUseCase,
     required this.updateUserPermissionsUseCase,
     required this.getAvailableRolesUseCase,
+    required this.getAvailableBranchesUseCase,
   });
 
   final usersList = <User>[].obs;
@@ -31,9 +33,13 @@ class UserController extends GetxController {
   final isLoading = false.obs;
   final isOperationLoading = false.obs;
   final isLoadingRoles = false.obs;
+  final isLoadingBranches = false.obs;
 
   // قائمة الأدوار المجلوبة من السيرفر
   final availableRoles = <String>[].obs;
+  
+  // قائمة الفروع
+  final availableBranches = <Map<String, dynamic>>[].obs;
 
   String? currentCompanyId;
 
@@ -102,6 +108,26 @@ class UserController extends GetxController {
       ]);
     } finally {
       isLoadingRoles.value = false;
+    }
+  }
+
+  /// جلب الفروع المتاحة من السيرفر — GET /api/v1/branches
+  Future<void> fetchAvailableBranches() async {
+    isLoadingBranches.value = true;
+    try {
+      final result = await getAvailableBranchesUseCase();
+      result.fold(
+        (failure) {
+          availableBranches.assignAll([]);
+        },
+        (branches) {
+          availableBranches.assignAll(branches);
+        },
+      );
+    } catch (_) {
+      availableBranches.assignAll([]);
+    } finally {
+      isLoadingBranches.value = false;
     }
   }
 

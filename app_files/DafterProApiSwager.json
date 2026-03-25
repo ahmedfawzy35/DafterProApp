@@ -4567,6 +4567,9 @@
             "type": "string",
             "nullable": true
           },
+          "enabled": {
+            "type": "boolean"
+          },
           "companyId": {
             "type": "integer",
             "format": "int32"
@@ -4587,6 +4590,9 @@
           "name": {
             "type": "string",
             "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -4796,6 +4802,13 @@
           "name": {
             "type": "string",
             "nullable": true
+          },
+          "companyCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
           },
           "address": {
             "type": "string",
@@ -5026,6 +5039,13 @@
             "type": "string",
             "nullable": true
           },
+          "companyCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
+          },
           "address": {
             "type": "string",
             "nullable": true
@@ -5073,6 +5093,19 @@
           },
           "logo": {
             "$ref": "#/components/schemas/CompanyLogoDto"
+          },
+          "ownerUserName": {
+            "type": "string",
+            "nullable": true
+          },
+          "ownerTempPassword": {
+            "type": "string",
+            "nullable": true
+          },
+          "mainBranchId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -5287,20 +5320,17 @@
             "type": "number",
             "format": "double"
           },
-          "allowances": {
-            "type": "number",
-            "format": "double"
-          },
-          "deductions": {
-            "type": "number",
-            "format": "double"
-          },
           "phone": {
             "type": "string",
             "nullable": true
           },
           "type": {
             "$ref": "#/components/schemas/EmployeeType"
+          },
+          "currentBranchId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -5928,14 +5958,6 @@
             "type": "number",
             "format": "double"
           },
-          "allowances": {
-            "type": "number",
-            "format": "double"
-          },
-          "deductions": {
-            "type": "number",
-            "format": "double"
-          },
           "isEnabled": {
             "type": "boolean"
           },
@@ -5945,6 +5967,15 @@
           },
           "type": {
             "$ref": "#/components/schemas/EmployeeType"
+          },
+          "currentBranchId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "currentBranchName": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -7772,6 +7803,9 @@
           "name": {
             "type": "string",
             "nullable": true
+          },
+          "enabled": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false
@@ -7804,14 +7838,6 @@
             "type": "number",
             "format": "double"
           },
-          "allowances": {
-            "type": "number",
-            "format": "double"
-          },
-          "deductions": {
-            "type": "number",
-            "format": "double"
-          },
           "isEnabled": {
             "type": "boolean"
           },
@@ -7821,6 +7847,11 @@
           },
           "type": {
             "$ref": "#/components/schemas/EmployeeType"
+          },
+          "currentBranchId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -7955,6 +7986,9 @@
             "format": "int32"
           },
           "isPlatformUser": {
+            "type": "boolean"
+          },
+          "enabled": {
             "type": "boolean"
           },
           "companyId": {

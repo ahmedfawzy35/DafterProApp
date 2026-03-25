@@ -13,6 +13,9 @@ abstract class UsersRemoteDataSource {
   /// جلب الأدوار المتاحة في النظام — GET /api/v1/Roles
   Future<List<String>> getAvailableRoles();
 
+  /// جلب الفروع المتاحة في النظام — GET /api/v1/branches
+  Future<List<Map<String, dynamic>>> getAvailableBranches();
+
   Future<UserModel> getUserDetails(int userId);
   Future<UserModel> createUser(UserModel user, String password);
   Future<Unit> updateUser(UserModel user);
@@ -89,6 +92,24 @@ class UsersRemoteDataSourceImpl implements UsersRemoteDataSource {
   }
 
   @override
+  Future<List<Map<String, dynamic>>> getAvailableBranches() async {
+    return await apiHandler.request<List<Map<String, dynamic>>>(
+      call: dioClient.dio.get('/api/v1/branches'),
+      converter: (data) {
+        if (data is List) {
+          return data.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+        } else if (data is Map<String, dynamic> && data['data'] != null) {
+          final list = data['data'];
+          if (list is List) {
+            return list.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+          }
+        }
+        return [];
+      },
+    );
+  }
+
+  @override
   Future<UserModel> getUserDetails(int userId) async {
     return await apiHandler.request<UserModel>(
       call: dioClient.dio.get('/api/v1/users/$userId'),
@@ -102,6 +123,9 @@ class UsersRemoteDataSourceImpl implements UsersRemoteDataSource {
       'email': user.email,
       'password': password,
       'role': user.role,
+      if (user.name != null) 'userName': user.name,
+      if (user.companyId != null) 'companyId': user.originalCompanyId,
+      if (user.branchId != null) 'branchId': user.originalBranchId,
     };
 
     return await apiHandler.request<UserModel>(

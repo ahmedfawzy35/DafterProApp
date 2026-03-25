@@ -28,6 +28,7 @@ class UserBinding extends Bindings {
     Get.lazyPut(() => DeleteUserUseCase(Get.find<IUsersRepository>()));
     Get.lazyPut(() => UpdateUserPermissionsUseCase(Get.find<IUsersRepository>()));
     Get.lazyPut(() => GetAvailableRolesUseCase(Get.find<IUsersRepository>()));
+    Get.lazyPut(() => GetAvailableBranchesUseCase(Get.find<IUsersRepository>()));
 
     // Controller
     Get.lazyPut(() => UserController(
@@ -39,6 +40,7 @@ class UserBinding extends Bindings {
           deleteUserUseCase: Get.find(),
           updateUserPermissionsUseCase: Get.find(),
           getAvailableRolesUseCase: Get.find(),
+          getAvailableBranchesUseCase: Get.find(),
         ));
   }
 }

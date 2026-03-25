@@ -12,6 +12,9 @@ abstract class IUsersRepository {
   /// جلب الأدوار المتاحة في النظام — GET /api/v1/Roles
   Future<Either<Failure, List<String>>> getAvailableRoles();
 
+  /// جلب الفروع المتاحة في النظام — GET /api/v1/branches
+  Future<Either<Failure, List<Map<String, dynamic>>>> getAvailableBranches();
+
   Future<Either<Failure, User>> getUserDetails(String userId);
   Future<Either<Failure, User>> createUser(User user, String password);
   Future<Either<Failure, Unit>> updateUser(User user);

@@ -5,13 +5,11 @@ import '../../domain/models/dashboard_tab.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/localization/localization_controller.dart';
+import 'package:window_manager/window_manager.dart';
 
 import 'system_companies_list_screen.dart';
 
-class SubscriptionsPlaceholder extends StatelessWidget {
-  const SubscriptionsPlaceholder({super.key});
-  @override Widget build(BuildContext context) => const Center(child: Text('Platform Subscriptions and Plans Management'));
-}
+import '../../../subscriptions/presentation/screens/subscriptions_management_screen.dart';
 
 class SystemDashboardScreen extends GetView<SystemDashboardController> {
   const SystemDashboardScreen({super.key});
@@ -36,12 +34,17 @@ class SystemDashboardScreen extends GetView<SystemDashboardController> {
                      end: Alignment.bottomRight,
                    ),
                  ),
-                 child: Row(
+                 child: Obx(() => Row(
                    children: [
-                     const CircleAvatar(
+                     CircleAvatar(
                        radius: 30,
                        backgroundColor: Colors.orangeAccent,
-                       child: Icon(Icons.shield, size: 30, color: Colors.white),
+                       child: Text(
+                         controller.currentUser.value?.fullName.isNotEmpty == true 
+                             ? controller.currentUser.value!.fullName[0].toUpperCase() 
+                             : 'U',
+                         style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold),
+                       ),
                      ),
                      const SizedBox(width: 16),
                      Expanded(
@@ -49,14 +52,14 @@ class SystemDashboardScreen extends GetView<SystemDashboardController> {
                          mainAxisAlignment: MainAxisAlignment.center,
                          crossAxisAlignment: CrossAxisAlignment.start,
                          children: [
-                           Text(AppStrings.superAdmin.tr, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                           Text(controller.currentUser.value?.fullName ?? AppStrings.superAdmin.tr, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                            const SizedBox(height: 4),
-                           Text(AppStrings.platformControl.tr, style: const TextStyle(color: Colors.orangeAccent, fontSize: 12, letterSpacing: 1)),
+                           Text(controller.currentUser.value?.role.isNotEmpty == true ? controller.currentUser.value!.role : AppStrings.platformControl.tr, style: const TextStyle(color: Colors.orangeAccent, fontSize: 12, letterSpacing: 1)),
                          ],
                        ),
                      ),
                    ],
-                 ),
+                 )),
                ),
                ListTile(
                  leading: const Icon(Icons.business_center, color: Colors.white70),
@@ -80,7 +83,7 @@ class SystemDashboardScreen extends GetView<SystemDashboardController> {
                      id: 'subscriptions',
                      title: AppStrings.subscriptions.tr,
                      icon: Icons.subscriptions,
-                     view: const SubscriptionsPlaceholder(),
+                     view: const SubscriptionsManagementScreen(),
                    ));
                  },
                ),
@@ -110,60 +113,87 @@ class SystemDashboardScreen extends GetView<SystemDashboardController> {
               color: Colors.white,
               child: Column(
                 children: [
-                  // Tab Headers Row
-                  Obx(() => Container(
+                  // Tab Headers Row with Window Controls
+                  Container(
                     height: 50,
                     color: Colors.grey.shade100, // Background color for the tab bar area
                     width: double.infinity,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: List.generate(
-                          controller.openTabs.length,
-                          (index) {
-                            final tab = controller.openTabs[index];
-                            final isActive = index == controller.activeTabIndex.value;
-                            return GestureDetector(
-                              onTap: () => controller.activeTabIndex.value = index,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                margin: const EdgeInsets.only(top: 8, right: 2, left: 2),
-                                decoration: BoxDecoration(
-                                  color: isActive ? Colors.white : Colors.grey.shade300,
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
-                                  border: Border.all(color: Colors.grey.shade400, width: 0.5),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(tab.icon, size: 16, color: isActive ? Theme.of(context).primaryColor : Colors.grey.shade700),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      tab.title,
-                                      style: TextStyle(
-                                        fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
-                                        color: isActive ? Colors.black : Colors.black87,
-                                        fontSize: 14,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Obx(() => SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: List.generate(
+                                controller.openTabs.length,
+                                (index) {
+                                  final tab = controller.openTabs[index];
+                                  final isActive = index == controller.activeTabIndex.value;
+                                  return GestureDetector(
+                                    onTap: () => controller.activeTabIndex.value = index,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      margin: const EdgeInsets.only(top: 8, right: 2, left: 2),
+                                      decoration: BoxDecoration(
+                                        color: isActive ? Colors.white : Colors.grey.shade300,
+                                        borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+                                        border: Border.all(color: Colors.grey.shade400, width: 0.5),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(tab.icon, size: 16, color: isActive ? Theme.of(context).primaryColor : Colors.grey.shade700),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            tab.title,
+                                            style: TextStyle(
+                                              fontWeight: isActive ? FontWeight.bold : FontWeight.w500,
+                                              color: isActive ? Colors.black : Colors.black87,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          InkWell(
+                                            onTap: () => controller.closeTab(tab.id),
+                                            hoverColor: Colors.red.withValues(alpha: 0.1),
+                                            borderRadius: BorderRadius.circular(50),
+                                            child: Padding(
+                                              padding: const EdgeInsets.all(4.0),
+                                              child: Icon(Icons.close, size: 14, color: Colors.grey.shade600),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    const SizedBox(width: 12),
-                                    InkWell(
-                                      onTap: () => controller.closeTab(tab.id),
-                                      hoverColor: Colors.red.withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(50),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(4.0),
-                                        child: Icon(Icons.close, size: 14, color: Colors.grey.shade600),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  );
+                                },
                               ),
-                            );
-                          },
+                            ),
+                          )),
                         ),
-                      ),
+                        // Window Controls
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              icon: const Icon(Icons.minimize),
+                              onPressed: () async {
+                                await windowManager.minimize();
+                              },
+                              tooltip: 'Minimize'.tr,
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () async {
+                                await windowManager.close();
+                              },
+                              hoverColor: Colors.red,
+                              tooltip: 'Close'.tr,
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  )),
+                  ),
                   // Horizontal Divider
                   const Divider(height: 1, thickness: 1, color: Colors.grey),
                   // Content Area

@@ -1,18 +1,37 @@
 import 'package:get/get.dart';
 import '../../domain/models/dashboard_tab.dart';
+import '../../../auth/domain/usecases/get_current_user_usecase.dart';
+import '../../../../core/entities/user.dart';
+import '../../../../core/usecases/usecase.dart';
 
 class SystemDashboardController extends GetxController {
+  final GetCurrentUserUseCase getCurrentUserUseCase;
+
+  SystemDashboardController({required this.getCurrentUserUseCase});
+
   final RxList<DashboardTab> openTabs = <DashboardTab>[].obs;
   final RxInt activeTabIndex = 0.obs;
+  final currentUser = Rxn<User>();
+
+  @override
+  void onInit() {
+    super.onInit();
+    _fetchCurrentUser();
+  }
+
+  Future<void> _fetchCurrentUser() async {
+    final result = await getCurrentUserUseCase(NoParams());
+    result.fold(
+      (failure) => null,
+      (user) => currentUser.value = user,
+    );
+  }
 
   void openTab(DashboardTab newTab) {
-    // Check if the tab already exists
     final existingIndex = openTabs.indexWhere((t) => t.id == newTab.id);
     if (existingIndex != -1) {
-      // Just switch to it
       activeTabIndex.value = existingIndex;
     } else {
-      // Add it to the end and make it active
       openTabs.add(newTab);
       activeTabIndex.value = openTabs.length - 1;
     }
@@ -23,8 +42,6 @@ class SystemDashboardController extends GetxController {
     if (index != -1) {
       openTabs.removeAt(index);
       
-      // We must adjust the active index to prevent out-of-bounds
-      // and ensure a smooth user experience.
       if (openTabs.isEmpty) {
         activeTabIndex.value = 0; 
       } else if (activeTabIndex.value >= index) {
