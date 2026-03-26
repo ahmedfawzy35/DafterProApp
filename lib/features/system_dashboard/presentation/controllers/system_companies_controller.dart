@@ -1,95 +1,144 @@
+import 'dart:async';
 import 'package:get/get.dart';
 import '../../../companies/domain/entities/company.dart';
-import '../../../companies/domain/repositories/companies_repository.dart';
+import '../../../companies/domain/usecases/company_usecases.dart';
+import '../../../../core/base/view_state.dart';
+import '../../../../core/base/ui_event.dart';
 import '../../../../routes/app_routes.dart';
 
 class SystemCompaniesController extends GetxController {
-  final ICompanyRepository repository;
-  
-  SystemCompaniesController({required this.repository});
-  
-  final companies = <Company>[].obs;
-  final isLoading = false.obs;
+  final GetAllCompaniesUseCase _getAllCompanies;
+  final CreateCompanyUseCase _createCompany;
+  final UpdateCompanyUseCase _updateCompany;
+  final DeleteCompanyUseCase _deleteCompany;
+
+  SystemCompaniesController({
+    required GetAllCompaniesUseCase getAllCompanies,
+    required CreateCompanyUseCase createCompany,
+    required UpdateCompanyUseCase updateCompany,
+    required DeleteCompanyUseCase deleteCompany,
+  })  : _getAllCompanies = getAllCompanies,
+        _createCompany = createCompany,
+        _updateCompany = updateCompany,
+        _deleteCompany = deleteCompany;
+
+  // ── State ─────────────────────────────────────────────────────────────────
+  final state = Rx<ViewState<List<Company>>>(const Initial());
   final isSaving = false.obs;
-  final String _searchQuery = '';
-  
+
+  // Expose list for easy Obx access
+  List<Company> get companies =>
+      state.value is Success<List<Company>>
+          ? (state.value as Success<List<Company>>).data
+          : [];
+
+  bool get isLoading => state.value is Loading<List<Company>>;
+
+  // ── UIEvent stream ────────────────────────────────────────────────────────
+  final _eventController = StreamController<UIEvent>.broadcast();
+  Stream<UIEvent> get events => _eventController.stream;
+
+  // ── Lifecycle ─────────────────────────────────────────────────────────────
   @override
   void onInit() {
     super.onInit();
     fetchCompanies();
   }
-  
-  void onSearchChanged(String query) {
-    if (query.trim() != _searchQuery) {
-      fetchCompanies(search: query.trim());
-    }
+
+  @override
+  void onClose() {
+    _eventController.close();
+    super.onClose();
   }
-  
+
+  // ── Queries ───────────────────────────────────────────────────────────────
+
+  void onSearchChanged(String query) => fetchCompanies(search: query.trim());
+
   Future<void> fetchCompanies({String search = ''}) async {
-    isLoading.value = true;
-    final result = await repository.getAllCompanies(search: search);
+    state.value = const Loading();
+    final result = await _getAllCompanies(search: search);
     result.fold(
       (failure) {
-        Get.snackbar('Error', failure.message, snackPosition: SnackPosition.BOTTOM);
+        state.value = Error(failure);
+        _eventController.add(ErrorEvent(failure));
       },
-      (data) {
-        companies.assignAll(data);
-      }
+      (data) => state.value = Success(data),
     );
-    isLoading.value = false;
   }
-  
-  void navigateToAddCompany() {
-    Get.toNamed(Routes.SYSTEM_COMPANY_FORM);
-  }
-  
-  void navigateToEditCompany(Company company) {
-    Get.toNamed(Routes.SYSTEM_COMPANY_FORM, arguments: {'company': company});
-  }
-  
-  void navigateToCompanyOperations(Company company) {
-    // Task 2: Implement operations screen
-    Get.toNamed('/system-dashboard/company-operations', arguments: {'company': company});
-  }
-  
+
+  // ── Navigation (intentional side-effects, kept in controller) ────────────
+
+  void navigateToAddCompany() =>
+      _eventController.add(const NavigateTo(Routes.SYSTEM_COMPANY_FORM));
+
+  void navigateToEditCompany(Company company) => _eventController.add(
+        NavigateTo(Routes.SYSTEM_COMPANY_FORM, arguments: {'company': company}),
+      );
+
+  void navigateToCompanyOperations(Company company) => _eventController.add(
+        NavigateTo(
+          '/system-dashboard/company-operations',
+          arguments: {'company': company},
+        ),
+      );
+
+  // ── Commands ──────────────────────────────────────────────────────────────
+
   Future<void> deleteCompany(int id) async {
-    final result = await repository.deleteCompany(id);
+    final result = await _deleteCompany(id);
     result.fold(
-      (failure) {
-        Get.snackbar('Error', failure.message, snackPosition: SnackPosition.BOTTOM);
+      (failure) => _eventController.add(ErrorEvent(failure)),
+      (_) {
+        _eventController.add(const ShowSnackbar(
+          title: 'Success',
+          message: 'Company deleted successfully',
+        ));
+        // Optimistic update
+        if (state.value is Success<List<Company>>) {
+          final updated = List<Company>.from(companies)
+            ..removeWhere((c) => c.id == id);
+          state.value = Success(updated);
+        }
       },
-      (success) {
-        Get.snackbar('Success', 'Company deleted successfully', snackPosition: SnackPosition.BOTTOM);
-        companies.removeWhere((c) => c.id == id);
-      }
     );
   }
 
   Future<void> createCompany(Company company) async {
     isSaving.value = true;
-    final result = await repository.createCompany(company);
+    final result = await _createCompany(company);
     result.fold(
-      (failure) => Get.snackbar('Error', failure.message, snackPosition: SnackPosition.BOTTOM),
-      (data) {
-        companies.add(data);
-        Get.back();
-        Get.snackbar('Success', 'Company created successfully', snackPosition: SnackPosition.BOTTOM);
-      }
+      (failure) => _eventController.add(ErrorEvent(failure)),
+      (created) {
+        if (state.value is Success<List<Company>>) {
+          state.value = Success([...companies, created]);
+        }
+        _eventController.add(const PopEvent());
+        _eventController.add(const ShowSnackbar(
+          title: 'Success',
+          message: 'Company created successfully',
+        ));
+      },
     );
     isSaving.value = false;
   }
 
   Future<void> updateCompany(Company company) async {
     isSaving.value = true;
-    final result = await repository.updateMyCompany(company); // Note: Uses existing update endpoint
+    final result = await _updateCompany(company);
     result.fold(
-      (failure) => Get.snackbar('Error', failure.message, snackPosition: SnackPosition.BOTTOM),
+      (failure) => _eventController.add(ErrorEvent(failure)),
       (_) {
-        final index = companies.indexWhere((c) => c.id == company.id);
-        if (index != -1) companies[index] = company;
-        Get.back();
-        Get.snackbar('Success', 'Company updated successfully', snackPosition: SnackPosition.BOTTOM);
-      }
+        if (state.value is Success<List<Company>>) {
+          final updated = companies.map((c) => c.id == company.id ? company : c).toList();
+          state.value = Success(updated);
+        }
+        _eventController.add(const PopEvent());
+        _eventController.add(const ShowSnackbar(
+          title: 'Success',
+          message: 'Company updated successfully',
+        ));
+      },
     );
     isSaving.value = false;
   }

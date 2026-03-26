@@ -1,45 +1,53 @@
 import 'package:get/get.dart';
-import 'package:flutter/material.dart';
-import '../../../../core/services/secure_storage_service.dart';
+import '../../../../core/services/token_manager.dart';
+import '../../../../core/services/auth_session_service.dart';
 import '../../domain/usecases/login_usecase.dart';
 import '../../domain/usecases/get_current_user_usecase.dart';
 import '../../domain/usecases/logout_usecase.dart';
+import '../../../../core/services/permission_service.dart';
+import '../../../../core/services/logger_service.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
+import '../../../../core/usecases/usecase.dart';
+import '../../../../core/utils/error_handler.dart';
 
 class AuthController extends GetxController {
   final LoginUseCase loginUseCase;
   final GetCurrentUserUseCase getCurrentUserUseCase;
   final LogoutUseCase logoutUseCase;
+  final TokenManager _tokenManager;
+  final AuthSessionService _sessionService;
+  final PermissionService _permissionService;
+  final ILoggerService _logger;
 
   AuthController({
     required this.loginUseCase,
     required this.getCurrentUserUseCase,
     required this.logoutUseCase,
-  });
+    required TokenManager tokenManager,
+    required AuthSessionService sessionService,
+    required PermissionService permissionService,
+    required ILoggerService logger,
+  })  : _tokenManager = tokenManager,
+        _sessionService = sessionService,
+        _permissionService = permissionService,
+        _logger = logger;
 
   final isLoading = false.obs;
   final errorMessage = ''.obs;
   final rememberMe = false.obs;
 
-  final SecureStorageService _storage = Get.find<SecureStorageService>();
-
   @override
   void onInit() {
     super.onInit();
-    _checkRememberMe();
+    _loadRememberMeFlag();
   }
 
-  /// Only sets rememberMe flag if saved credentials exist.
-  /// Auto-login is triggered by LoginScreen after populating fields.
-  Future<void> _checkRememberMe() async {
-    final savedEmail = await _storage.getToken('saved_email');
-    final savedPassword = await _storage.getToken('saved_password');
-    if (savedEmail != null && savedPassword != null) {
-      rememberMe.value = true;
-    }
+  Future<void> _loadRememberMeFlag() async {
+    rememberMe.value = await _tokenManager.getRememberMe();
   }
+
+  // ─── Login ────────────────────────────────────────────────────────────────────
 
   Future<void> login(String email, String password) async {
     if (email.isEmpty || password.isEmpty) {
@@ -49,6 +57,7 @@ class AuthController extends GetxController {
 
     isLoading.value = true;
     errorMessage.value = '';
+    _logger.info('[AUTH] Attempting login', tag: 'AuthController');
 
     final result = await loginUseCase(
       LoginParams(email: email.trim(), password: password),
@@ -57,50 +66,40 @@ class AuthController extends GetxController {
     result.fold(
       (failure) {
         errorMessage.value = failure.message;
-        Get.snackbar(
-          AppStrings.loginFailed.tr,
-          failure.message,
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.redAccent,
-          colorText: Colors.white,
-        );
+        ErrorHandler.show(failure);
         isLoading.value = false;
       },
-      (success) {
-        try {
-          final decodedToken = JwtDecoder.decode(success.accessToken);
+      (authResponse) async {
+        // Save tokens
+        await _tokenManager.saveTokens(authResponse.accessToken, authResponse.refreshToken);
+        
+        // Save RememberMe flag only (no credentials stored)
+        await _tokenManager.setRememberMe(rememberMe.value);
 
-          bool isPlatformUser = false;
-          final claimKey = decodedToken.keys.firstWhere(
-            (k) =>
-                k.toLowerCase() == 'isplatformuser' ||
-                k.toLowerCase().endsWith('/isplatformuser'),
-            orElse: () => '',
-          );
+        // Reload permissions into memory for immediate UI/Route evaluation
+        await _permissionService.loadFromSession();
 
-          if (claimKey.isNotEmpty) {
-            final value = decodedToken[claimKey].toString().toLowerCase();
-            isPlatformUser = (value == 'true' || value == '1');
-          }
-
-          if (isPlatformUser) {
-            Get.offAllNamed(Routes.SYSTEM_DASHBOARD);
-          } else {
-            Get.offAllNamed(Routes.HOME);
-          }
-
-          if (rememberMe.value) {
-            _storage.saveToken('saved_email', email);
-            _storage.saveToken('saved_password', password);
-          } else {
-            _storage.deleteToken('saved_email');
-            _storage.deleteToken('saved_password');
-          }
-        } catch (e) {
-          Get.offAllNamed(Routes.HOME);
-        }
+        // Delegate routing to AuthSessionService
+        final route = await _sessionService.resolveInitialRoute(
+          platformRoute: Routes.SYSTEM_DASHBOARD,
+          companyRoute: Routes.HOME,
+        );
+        
+        _logger.info('[AUTH] Login success, navigating to $route', tag: 'AuthController');
+        Get.offAllNamed(route);
       },
     );
   }
 
+  // ─── Logout ───────────────────────────────────────────────────────────────────
+
+  Future<void> logout() async {
+    _logger.info('[AUTH] Logging out', tag: 'AuthController');
+    
+    _permissionService.clear();
+    await logoutUseCase(NoParams());
+    await _tokenManager.clearTokens();
+    
+    Get.offAllNamed(Routes.LOGIN);
+  }
 }

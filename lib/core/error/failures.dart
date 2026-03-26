@@ -13,8 +13,16 @@ class CacheFailure extends Failure {
   const CacheFailure(super.message, {super.code});
 }
 
+enum AuthFailureReason {
+  sessionExpired,
+  unauthorized, // 403
+  unknown,
+}
+
 class AuthFailure extends Failure {
-  const AuthFailure(super.message, {super.code});
+  final AuthFailureReason reason;
+
+  const AuthFailure(super.message, {super.code, this.reason = AuthFailureReason.unknown});
 }
 
 class NetworkFailure extends Failure {

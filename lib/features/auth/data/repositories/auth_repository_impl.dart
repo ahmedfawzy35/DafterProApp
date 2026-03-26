@@ -22,6 +22,10 @@ class AuthRepositoryImpl implements AuthRepository {
       final tokenModel = await remoteDataSource.login(email, password);
       await localDataSource.saveTokens(tokenModel.accessToken, tokenModel.refreshToken);
       return Right(tokenModel.toEntity());
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {
@@ -34,6 +38,10 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final userModel = await remoteDataSource.getCurrentUser();
       return Right(userModel.toEntity());
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (e) {
@@ -47,6 +55,11 @@ class AuthRepositoryImpl implements AuthRepository {
       await remoteDataSource.logout();
       await localDataSource.clearSession();
       return const Right(null);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      await localDataSource.clearSession(); // Clear anyway
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       await localDataSource.clearSession(); // Clear anyway
       return Left(ServerFailure(e.message));

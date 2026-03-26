@@ -1,25 +1,41 @@
+import 'dart:async';
 import 'package:get/get.dart';
-import 'package:flutter/material.dart';
-import '../../../companies/domain/entities/company.dart';
+import '../../../../core/base/view_state.dart';
+import '../../../../core/base/ui_event.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../companies/domain/entities/company.dart';
+import '../../../subscriptions/domain/entities/subscription_form_details.dart';
+import '../../../subscriptions/domain/usecases/get_company_operations_data_usecase.dart';
+import '../../../subscriptions/domain/usecases/get_subscription_form_details_usecase.dart';
 import '../../../subscriptions/domain/usecases/subscription_usecases.dart';
-import '../../../subscriptions/domain/entities/plan.dart';
-import '../../../subscriptions/domain/entities/plugin_entity.dart';
+import '../mappers/company_operations_mapper.dart';
+import '../models/company_operations_view_model.dart';
 
 class CompanyOperationsController extends GetxController {
-  final Rxn<Company> company = Rxn<Company>();
-  final subscriptionStatus = 'Unknown'.obs;
-  final subscriptionPlanName = ''.obs;
-  final subscriptionEndDate = ''.obs;
-  final subscriptionDaysRemaining = 0.obs;
+  final GetCompanyOperationsDataUseCase _getOperationsData;
+  final GetSubscriptionFormDetailsUseCase _getFormDetails;
+  final AssignSubscriptionUseCase _assignSubscription;
 
-  // Users state
-  final isLoadingUsers = false.obs;
+  CompanyOperationsController({
+    required GetCompanyOperationsDataUseCase getOperationsData,
+    required GetSubscriptionFormDetailsUseCase getFormDetails,
+    required AssignSubscriptionUseCase assignSubscription,
+  })  : _getOperationsData = getOperationsData,
+        _getFormDetails = getFormDetails,
+        _assignSubscription = assignSubscription;
 
-  // Subscriptions state
-  final isLoadingSubscriptions = false.obs;
-  final subscriptions = <Map<String, dynamic>>[].obs;
+  // ── State ─────────────────────────────────────────────────────────────────
+  final company = Rxn<Company>();
+  final state =
+      Rx<ViewState<CompanyOperationsViewModel>>(const Initial());
+  final formState =
+      Rx<ViewState<SubscriptionFormDetails>>(const Initial());
 
+  // ── UIEvent stream ────────────────────────────────────────────────────────
+  final _eventController = StreamController<UIEvent>.broadcast();
+  Stream<UIEvent> get events => _eventController.stream;
+
+  // ── Lifecycle ─────────────────────────────────────────────────────────────
   @override
   void onInit() {
     super.onInit();
@@ -29,159 +45,97 @@ class CompanyOperationsController extends GetxController {
     }
   }
 
-  Future<void> fetchCompanyDetails() async {
-    await fetchSubscriptionStatus();
+  @override
+  void onClose() {
+    _eventController.close();
+    super.onClose();
   }
 
-  /// Fetch company subscription status from API using GetCompanySubscriptionStatusUseCase
-  Future<void> fetchSubscriptionStatus() async {
+  // ── Queries ───────────────────────────────────────────────────────────────
+
+  Future<void> fetchCompanyDetails() async {
     final companyId = company.value?.id;
     if (companyId == null) return;
 
-    isLoadingSubscriptions.value = true;
-    
-    try {
-      final getStatusUseCase = Get.find<GetCompanySubscriptionStatusUseCase>();
-      final result = await getStatusUseCase(companyId.toString());
-      
-      result.fold(
-        (failure) {
-          subscriptionStatus.value = AppStrings.error.tr;
-          Get.snackbar(AppStrings.error.tr, failure.message);
-        },
-        (statusData) {
-          subscriptionPlanName.value = statusData.currentPlan?.name ?? 'Unknown Plan';
-          subscriptionEndDate.value = _formatDate(statusData.endDate);
-          
-          subscriptionDaysRemaining.value = statusData.daysRemaining;
-          
-          final isActive = statusData.status.toLowerCase() == 'active';
-          subscriptionStatus.value = isActive ? 'Active' : AppStrings.expired.tr;
-
-          // Update subscriptions list for display
-          subscriptions.assignAll([{
-            'id': companyId,
-            'planName': subscriptionPlanName.value,
-            'endDate': subscriptionEndDate.value,
-            'daysRemaining': subscriptionDaysRemaining.value,
-            'isActive': isActive,
-            'enabledFeatures': statusData.activePlugins.map((p) => p.name).toList(),
-          }]);
-        }
-      );
-    } catch (e) {
-      subscriptionStatus.value = AppStrings.error.tr;
-      Get.snackbar(AppStrings.error.tr, 'Failed to fetch status: $e');
-    } finally {
-      isLoadingSubscriptions.value = false;
-    }
-  }
-
-  String _formatDate(String isoDate) {
-    try {
-      final dt = DateTime.parse(isoDate);
-      return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return isoDate;
-    }
-  }
-
-  Future<void> showAddSubscriptionDialog() async {
-    final companyId = company.value?.id.toString();
-    if (companyId == null) return;
-
-    Get.dialog(const Center(child: CircularProgressIndicator()));
-
-    final plansResult = await Get.find<GetPlansUseCase>()();
-    final pluginsResult = await Get.find<GetPluginsUseCase>()();
-    Get.back(); // close loader
-    
-    List<Plan> availablePlans = [];
-    List<PluginEntity> availablePlugins = [];
-
-    plansResult.fold((l) => null, (r) => availablePlans = r);
-    pluginsResult.fold((l) => null, (r) => availablePlugins = r);
-
-    if (availablePlans.isEmpty) {
-      Get.snackbar('Error', 'No plans available to assign.');
-      return;
-    }
-
-    Plan? selectedPlan = availablePlans.first;
-    List<String> selectedPluginIds = [];
-
-    Get.dialog(
-      AlertDialog(
-        title: Text('Assign Subscription to ${company.value?.name}'),
-        content: StatefulBuilder(
-          builder: (context, setState) {
-            return SizedBox(
-              width: double.maxFinite,
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  const Text('Select Plan:', style: TextStyle(fontWeight: FontWeight.bold)),
-                  DropdownButton<Plan>(
-                    isExpanded: true,
-                    value: selectedPlan,
-                    items: availablePlans.map((p) => DropdownMenuItem(value: p, child: Text('${p.name} - \$${p.monthlyPrice}/mo'))).toList(),
-                    onChanged: (val) => setState(() => selectedPlan = val),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text('Select Plugins:', style: TextStyle(fontWeight: FontWeight.bold)),
-                  ...availablePlugins.map((plugin) => CheckboxListTile(
-                    title: Text('${plugin.name} (+\$${plugin.price})'),
-                    value: selectedPluginIds.contains(plugin.id),
-                    onChanged: (checked) {
-                      setState(() {
-                        if (checked == true) {
-                          selectedPluginIds.add(plugin.id);
-                        } else {
-                          selectedPluginIds.remove(plugin.id);
-                        }
-                      });
-                    },
-                  )),
-                ],
-              ),
-            );
-          }
-        ),
-        actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              Get.back(); // close dialog
-              final assignUseCase = Get.find<AssignSubscriptionUseCase>();
-              final assignResult = await assignUseCase(
-                companyId,
-                selectedPlan!.id,
-                selectedPluginIds,
-              );
-              assignResult.fold(
-                (failure) => Get.snackbar('Error', failure.message),
-                (_) {
-                  Get.snackbar('Success', 'Subscription assigned successfully!');
-                  fetchSubscriptionStatus(); // refresh dashboard
-                }
-              );
-            },
-            child: const Text('Assign'),
-          ),
-        ],
-      )
+    state.value = const Loading();
+    final result = await _getOperationsData(companyId.toString());
+    result.fold(
+      (failure) {
+        state.value = Error(failure);
+        _eventController.add(ErrorEvent(failure));
+      },
+      (data) {
+        state.value = Success(CompanyOperationsMapper.mapToView(data));
+      },
     );
   }
 
-  void cancelSubscription(dynamic id) {
-    // Left as mock placeholder since there isn't an explicit endpoint for it
-    final index = subscriptions.indexWhere((item) => item['id'] == id);
-    if (index != -1) {
-      var sub = Map<String, dynamic>.from(subscriptions[index]);
-      sub['isActive'] = false;
-      subscriptions[index] = sub;
-      subscriptionStatus.value = AppStrings.expired.tr;
-      Get.snackbar(AppStrings.success.tr, AppStrings.subscriptionCancelled.tr);
-    }
+  /// Fetches plans + plugins then emits an [OpenAssignSubscriptionDialogEvent]
+  /// carrying ONLY data. The screen constructs the widget and calls back via
+  /// [assignSubscription] — controller never instantiates dialog widgets.
+  Future<void> showAssignSubscriptionDialog() async {
+    final companyId = company.value?.id.toString();
+    final companyName = company.value?.name ?? '';
+    if (companyId == null) return;
+
+    formState.value = const Loading();
+    final result = await _getFormDetails();
+    result.fold(
+      (failure) {
+        formState.value = Error(failure);
+        _eventController.add(ErrorEvent(failure));
+      },
+      (details) {
+        formState.value = Success(details);
+
+        if (details.plans.isEmpty) {
+          _eventController.add(const ShowSnackbar(
+            title: 'Error',
+            message: 'No plans available to assign.',
+          ));
+          return;
+        }
+
+        // Semantic data-only event — no Widget, no callback.
+        _eventController.add(OpenAssignSubscriptionDialogEvent(
+          companyId: companyId,
+          companyName: companyName,
+          plans: details.plans,
+          plugins: details.plugins,
+        ));
+      },
+    );
+  }
+
+  // ── Commands ──────────────────────────────────────────────────────────────
+
+  /// Public command called by the screen after the user confirms the dialog.
+  Future<void> assignSubscription(
+    String planId,
+    List<String> pluginIds,
+  ) async {
+    final companyId = company.value?.id.toString();
+    if (companyId == null) return;
+
+    final result = await _assignSubscription(companyId, planId, pluginIds);
+    result.fold(
+      (failure) => _eventController.add(ErrorEvent(failure)),
+      (_) {
+        _eventController.add(const ShowSnackbar(
+          title: 'Success',
+          message: 'Subscription assigned successfully!',
+        ));
+        fetchCompanyDetails(); // refresh
+      },
+    );
+  }
+
+  void cancelSubscription() {
+    // Placeholder — no explicit API endpoint for cancellation yet.
+    _eventController.add(ShowSnackbar(
+      title: AppStrings.success.tr,
+      message: AppStrings.subscriptionCancelled.tr,
+    ));
+    fetchCompanyDetails();
   }
 }

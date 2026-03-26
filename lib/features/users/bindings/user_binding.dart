@@ -3,7 +3,7 @@ import '../domain/usecases/user_usecases.dart';
 import '../presentation/controllers/user_controller.dart';
 import '../data/datasources/users_remote_data_source.dart';
 import '../data/repositories/users_repository_impl.dart';
-import '../../../core/network/dio_client.dart';
+import '../../../core/network/api_service.dart';
 import '../../../core/network/api_handler.dart';
 import '../domain/repositories/users_repository.dart';
 
@@ -12,7 +12,7 @@ class UserBinding extends Bindings {
   void dependencies() {
     // Data Layer
     Get.lazyPut<UsersRemoteDataSource>(() => UsersRemoteDataSourceImpl(
-          dioClient: Get.find<DioClient>(),
+          apiService: Get.find<ApiService>(),
           apiHandler: Get.find<ApiHandler>(),
         ));
     Get.lazyPut<IUsersRepository>(() => UsersRepositoryImpl(

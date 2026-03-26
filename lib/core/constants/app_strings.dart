@@ -39,6 +39,9 @@ class AppStrings {
   static const String serverError = 'serverError';
   static const String unexpectedError = 'unexpectedError';
   static const String cannotConnectServer = 'cannotConnectServer';
+  static const String sessionExpired = 'sessionExpired';
+  static const String unauthorized = 'unauthorized';
+  static const String cacheError = 'cacheError';
 
   // ─── Users ────────────────────────────────────────────────
   static const String users = 'users';

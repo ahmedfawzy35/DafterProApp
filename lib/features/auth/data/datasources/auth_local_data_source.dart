@@ -1,4 +1,4 @@
-import '../../../../core/services/secure_storage_service.dart';
+import '../../../../core/services/token_manager.dart';
 import '../../../../core/services/cache_service.dart';
 
 abstract class AuthLocalDataSource {
@@ -6,21 +6,24 @@ abstract class AuthLocalDataSource {
   Future<void> clearSession();
 }
 
+/// Delegates all token persistence to TokenManager.
+/// CacheService is cleared on logout to wipe any feature-level cache.
 class AuthLocalDataSourceImpl implements AuthLocalDataSource {
-  final SecureStorageService secureStorage;
+  final TokenManager tokenManager;
   final CacheService cacheService;
 
-  AuthLocalDataSourceImpl({required this.secureStorage, required this.cacheService});
+  AuthLocalDataSourceImpl({
+    required this.tokenManager,
+    required this.cacheService,
+  });
 
   @override
-  Future<void> saveTokens(String accessToken, String refreshToken) async {
-    await secureStorage.saveToken('access_token', accessToken);
-    await secureStorage.saveToken('refresh_token', refreshToken);
-  }
+  Future<void> saveTokens(String accessToken, String refreshToken) =>
+      tokenManager.saveTokens(accessToken, refreshToken);
 
   @override
   Future<void> clearSession() async {
-    await secureStorage.clearAll();
+    await tokenManager.clearSession(keepRememberMe: false);
     await cacheService.clearData();
   }
 }

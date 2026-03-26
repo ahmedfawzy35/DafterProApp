@@ -15,8 +15,10 @@ import '../features/users/bindings/user_binding.dart';
 import '../features/users/presentation/screens/users_list_screen.dart';
 import '../features/users/presentation/screens/user_form_screen.dart';
 import '../features/users/presentation/screens/permissions_screen.dart';
-import '../features/system_dashboard/presentation/controllers/company_operations_controller.dart';
-import '../features/subscriptions/presentation/bindings/subscriptions_binding.dart';
+import 'guards/auth_guard.dart';
+import 'guards/guest_guard.dart';
+import 'guards/permission_route_guard.dart';
+import 'guards/platform_guard.dart';
 
 class AppPages {
   static final routes = [
@@ -29,53 +31,71 @@ class AppPages {
       name: Routes.HOME,
       page: () => const CompanyScreen(),
       binding: CompanyBinding(),
+      middlewares: [AuthGuard()],
     ),
     GetPage(
       name: Routes.COMPANY,
       page: () => const CompanyScreen(),
       binding: CompanyBinding(),
+      middlewares: [AuthGuard()],
     ),
     GetPage(
       name: Routes.COMPANY_FORM,
       page: () => const CompanyFormScreen(),
+      middlewares: [AuthGuard()],
     ),
     GetPage(
       name: Routes.SYSTEM_DASHBOARD,
       page: () => const SystemDashboardScreen(),
       binding: SystemDashboardBinding(),
+      middlewares: [AuthGuard(), PlatformGuard()],
     ),
     GetPage(
       name: Routes.SYSTEM_COMPANY_FORM,
       page: () => const SystemCompanyFormScreen(),
+      middlewares: [AuthGuard(), PlatformGuard()],
     ),
     GetPage(
       name: Routes.SYSTEM_COMPANY_OPERATIONS,
       page: () => const SystemCompanyOperationsScreen(),
-      binding: BindingsBuilder(() {
-        UserBinding().dependencies();
-        SubscriptionsBinding().dependencies();
-        Get.lazyPut(() => CompanyOperationsController(), fenix: true);
-      }),
+      binding: SystemDashboardBinding(),
+      middlewares: [AuthGuard(), PlatformGuard()],
     ),
     GetPage(
       name: Routes.USERS_LIST,
       page: () => const UsersListScreen(),
       binding: UserBinding(),
+      // Assuming 'ViewUsers' is the required permission 
+      middlewares: [
+        AuthGuard(),
+        PermissionRouteGuard(requiredPermissions: const ['ViewUsers']),
+      ],
     ),
     GetPage(
       name: Routes.USER_FORM,
       page: () => const UserFormScreen(),
       binding: UserBinding(),
+      middlewares: [
+        AuthGuard(),
+        PermissionRouteGuard(
+            requiredPermissions: const ['AddUsers', 'EditUsers'],
+            requireAll: false),
+      ],
     ),
     GetPage(
       name: Routes.USER_PERMISSIONS,
       page: () => const PermissionsScreen(),
       binding: UserBinding(),
+      middlewares: [
+        AuthGuard(),
+        PermissionRouteGuard(requiredPermissions: const ['EditUserPermissions']),
+      ],
     ),
     GetPage(
       name: Routes.LOGIN,
       page: () => const LoginScreen(),
       binding: AuthBinding(),
+      middlewares: [GuestGuard()],
     ),
   ];
 }

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../../domain/entities/plan.dart';
 import '../../domain/entities/plugin_entity.dart';
 import '../../domain/usecases/subscription_usecases.dart';
+import '../../../../core/utils/error_handler.dart';
 
 class SubscriptionsController extends GetxController {
   final GetPlansUseCase getPlansUseCase;
@@ -33,7 +34,7 @@ class SubscriptionsController extends GetxController {
     isLoadingPlans.value = true;
     final result = await getPlansUseCase();
     result.fold(
-      (failure) => Get.snackbar('Error', failure.message),
+      (failure) => ErrorHandler.show(failure),
       (data) => plans.assignAll(data),
     );
     isLoadingPlans.value = false;
@@ -56,7 +57,7 @@ class SubscriptionsController extends GetxController {
       maxBranches: maxBranches,
     ));
     result.fold(
-      (failure) => Get.snackbar('Error', failure.message),
+      (failure) => ErrorHandler.show(failure),
       (newPlan) {
         plans.add(newPlan);
         Get.back(); // close dialog
@@ -69,7 +70,7 @@ class SubscriptionsController extends GetxController {
     isLoadingPlugins.value = true;
     final result = await getPluginsUseCase();
     result.fold(
-      (failure) => Get.snackbar('Error', failure.message),
+      (failure) => ErrorHandler.show(failure),
       (data) => plugins.assignAll(data),
     );
     isLoadingPlugins.value = false;
@@ -78,7 +79,7 @@ class SubscriptionsController extends GetxController {
   Future<void> createPlugin(String name, double price) async {
     final result = await createPluginUseCase(PluginEntity(id: '', name: name, price: price));
     result.fold(
-      (failure) => Get.snackbar('Error', failure.message),
+      (failure) => ErrorHandler.show(failure),
       (newPlugin) {
         plugins.add(newPlugin);
         Get.back(); // close dialog

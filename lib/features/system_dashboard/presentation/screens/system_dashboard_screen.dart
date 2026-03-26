@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/system_dashboard_controller.dart';
-import '../../domain/models/dashboard_tab.dart';
+import '../models/dashboard_tab.dart';
 import '../../../../routes/app_routes.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/localization/localization_controller.dart';

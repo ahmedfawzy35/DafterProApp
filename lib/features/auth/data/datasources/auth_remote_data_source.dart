@@ -1,5 +1,5 @@
 import '../../../../core/network/api_handler.dart';
-import '../../../../core/network/dio_client.dart';
+import '../../../../core/network/api_service.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../models/token_model.dart';
 import '../../../../core/models/user_model.dart';
@@ -11,18 +11,18 @@ abstract class AuthRemoteDataSource {
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
-  final DioClient dioClient;
+  final ApiService apiService;
   final ApiHandler apiHandler;
 
   AuthRemoteDataSourceImpl({
-    required this.dioClient,
+    required this.apiService,
     required this.apiHandler,
   });
 
   @override
   Future<TokenModel> login(String email, String password) async {
     return await apiHandler.request<TokenModel>(
-      call: dioClient.dio.post(
+      call: apiService.post(
         ApiConstants.login,
         data: {'email': email, 'password': password},
       ),
@@ -33,7 +33,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<UserModel> getCurrentUser() async {
     return await apiHandler.request<UserModel>(
-      call: dioClient.dio.get(ApiConstants.me),
+      call: apiService.get(ApiConstants.me),
       converter: (data) => UserModel.fromJson(data),
     );
   }
@@ -41,7 +41,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<void> logout() async {
     await apiHandler.request<String>(
-      call: dioClient.dio.post(ApiConstants.revokeToken),
+      call: apiService.post(ApiConstants.revokeToken),
       converter: (data) => '',
     );
   }

@@ -46,6 +46,9 @@ class AppTranslations extends Translations {
           AppStrings.unexpectedError: 'An unexpected error occurred.',
           AppStrings.cannotConnectServer:
               'Cannot connect to the server. Please check your connection.',
+          AppStrings.sessionExpired: 'Session expired or please log in.',
+          AppStrings.unauthorized: 'You do not have permission to perform this action.',
+          AppStrings.cacheError: 'Failed to load local data.',
           // Users
           AppStrings.users: 'Users',
           AppStrings.userManagement: 'User Management',
@@ -123,6 +126,9 @@ class AppTranslations extends Translations {
           AppStrings.unexpectedError: 'حدث خطأ غير متوقع.',
           AppStrings.cannotConnectServer:
               'تعذّر الاتصال بالخادم. يرجى التحقق من اتصالك.',
+          AppStrings.sessionExpired: 'انتهت الجلسة أو يجب تسجيل الدخول.',
+          AppStrings.unauthorized: 'ليس لديك صلاحية لتنفيذ هذا الإجراء.',
+          AppStrings.cacheError: 'حدث خطأ أثناء تحميل البيانات المحلية.',
           // Users
           AppStrings.users: 'المستخدمون',
           AppStrings.userManagement: 'إدارة المستخدمين',

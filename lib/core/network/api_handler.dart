@@ -22,32 +22,43 @@ class ApiHandler {
       throw ServerException(
           message: apiResponse.message ?? AppStrings.serverError.tr);
     } on DioException catch (e) {
-      throw ServerException(message: _handleDioError(e));
+      _throwDioException(e);
+      // Fallback
+      throw ServerException(message: AppStrings.unexpectedError.tr);
     } catch (e) {
       throw ServerException(
           message: '${AppStrings.unexpectedError.tr}: $e');
     }
   }
 
-  String _handleDioError(DioException error) {
+  void _throwDioException(DioException error) {
     if (error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
-      return AppStrings.connectionTimeout.tr;
+        error.type == DioExceptionType.sendTimeout ||
+        error.type == DioExceptionType.connectionError) {
+      throw NetworkException();
     }
-    if (error.type == DioExceptionType.connectionError) {
-      return AppStrings.cannotConnectServer.tr;
-    }
+    
     if (error.response != null) {
+      final statusCode = error.response!.statusCode;
+      if (statusCode == 401) {
+        throw UnauthorizedException(code: '401');
+      } else if (statusCode == 403) {
+        throw UnauthorizedException(code: '403');
+      }
+
+      String? backendMessage;
       try {
         final apiResponse =
             ApiResponse.fromJson(error.response!.data, (data) => data);
-        return apiResponse.message ??
-            '${AppStrings.serverError.tr} ${error.response!.statusCode}';
-      } catch (_) {
-        return '${AppStrings.serverError.tr} ${error.response!.statusCode}';
-      }
+        backendMessage = apiResponse.message;
+      } catch (_) {}
+
+      throw ServerException(
+        message: backendMessage ?? '${AppStrings.serverError.tr} $statusCode',
+        code: statusCode?.toString(),
+      );
     }
-    return error.message ?? AppStrings.networkError.tr;
+    throw ServerException(message: error.message ?? AppStrings.networkError.tr);
   }
 }

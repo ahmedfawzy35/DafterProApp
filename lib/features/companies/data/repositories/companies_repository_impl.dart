@@ -16,6 +16,10 @@ class CompanyRepositoryImpl implements ICompanyRepository {
     try {
       final model = await remoteDataSource.getMyCompany();
       return Right(model.toEntity());
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -28,6 +32,10 @@ class CompanyRepositoryImpl implements ICompanyRepository {
     try {
       final model = await remoteDataSource.createCompany(CompanyModel.fromEntity(company));
       return Right(model.toEntity());
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -40,6 +48,10 @@ class CompanyRepositoryImpl implements ICompanyRepository {
     try {
       await remoteDataSource.updateMyCompany(CompanyModel.fromEntity(company));
       return const Right(unit);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -52,6 +64,10 @@ class CompanyRepositoryImpl implements ICompanyRepository {
     try {
       final models = await remoteDataSource.getAllCompanies(page: page, size: size, search: search);
       return Right(models.map((e) => e.toEntity()).toList());
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -64,6 +80,10 @@ class CompanyRepositoryImpl implements ICompanyRepository {
     try {
       await remoteDataSource.deleteCompany(id);
       return const Right(unit);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {

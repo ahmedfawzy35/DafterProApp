@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../../../../core/entities/user.dart';
 import '../../domain/usecases/user_usecases.dart';
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/utils/error_handler.dart';
 
 class UserController extends GetxController {
   final GetCompanyUsersUseCase getCompanyUsersUseCase;
@@ -63,11 +64,7 @@ class UserController extends GetxController {
       final result = await getCompanyUsersUseCase(companyId);
       result.fold(
         (failure) {
-          Get.snackbar(
-            AppStrings.error.tr,
-            failure.message,
-            snackPosition: SnackPosition.BOTTOM,
-          );
+          ErrorHandler.show(failure);
         },
         (users) {
           usersList.assignAll(users);
@@ -138,11 +135,7 @@ class UserController extends GetxController {
       final result = await getMyCompanyUsersUseCase();
       result.fold(
         (failure) {
-          Get.snackbar(
-            AppStrings.error.tr,
-            failure.message,
-            snackPosition: SnackPosition.BOTTOM,
-          );
+          ErrorHandler.show(failure);
         },
         (users) {
           usersList.assignAll(users);
@@ -165,11 +158,7 @@ class UserController extends GetxController {
     try {
       final result = await createUserUseCase(user, password);
       result.fold(
-        (failure) => Get.snackbar(
-          AppStrings.error.tr,
-          failure.message,
-          snackPosition: SnackPosition.BOTTOM,
-        ),
+        (failure) => ErrorHandler.show(failure),
         (newUser) {
           usersList.add(newUser);
           searchUsers('');
@@ -191,11 +180,7 @@ class UserController extends GetxController {
     try {
       final result = await updateUserUseCase(user);
       result.fold(
-        (failure) => Get.snackbar(
-          AppStrings.error.tr,
-          failure.message,
-          snackPosition: SnackPosition.BOTTOM,
-        ),
+        (failure) => ErrorHandler.show(failure),
         (_) {
           final index = usersList.indexWhere((u) => u.id == user.id);
           if (index != -1) {
@@ -220,11 +205,7 @@ class UserController extends GetxController {
     try {
       final result = await deleteUserUseCase(userId);
       result.fold(
-        (failure) => Get.snackbar(
-          AppStrings.error.tr,
-          failure.message,
-          snackPosition: SnackPosition.BOTTOM,
-        ),
+        (failure) => ErrorHandler.show(failure),
         (_) {
           usersList.removeWhere((u) => u.id == userId);
           searchUsers('');
@@ -245,11 +226,7 @@ class UserController extends GetxController {
     try {
       final result = await updateUserPermissionsUseCase(userId, permissions);
       result.fold(
-        (failure) => Get.snackbar(
-          AppStrings.error.tr,
-          failure.message,
-          snackPosition: SnackPosition.BOTTOM,
-        ),
+        (failure) => ErrorHandler.show(failure),
         (_) {
           Get.back();
           Get.snackbar(

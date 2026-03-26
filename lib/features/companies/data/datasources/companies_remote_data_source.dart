@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/network/api_handler.dart';
-import '../../../../core/network/dio_client.dart';
+import '../../../../core/network/api_service.dart';
 import '../../../../core/constants/api_constants.dart';
 import '../models/company_model.dart';
 
@@ -13,15 +13,15 @@ abstract class CompanyRemoteDataSource {
 }
 
 class CompanyRemoteDataSourceImpl implements CompanyRemoteDataSource {
-  final DioClient dioClient;
+  final ApiService apiService;
   final ApiHandler apiHandler;
 
-  CompanyRemoteDataSourceImpl({required this.dioClient, required this.apiHandler});
+  CompanyRemoteDataSourceImpl({required this.apiService, required this.apiHandler});
 
   @override
   Future<CompanyModel> getMyCompany() async {
     return await apiHandler.request<CompanyModel>(
-      call: dioClient.dio.get('${ApiConstants.companies}/my'),
+      call: apiService.get('${ApiConstants.companies}/my'),
       converter: (data) => CompanyModel.fromJson(data),
     );
   }
@@ -29,7 +29,7 @@ class CompanyRemoteDataSourceImpl implements CompanyRemoteDataSource {
   @override
   Future<CompanyModel> createCompany(CompanyModel company) async {
     return await apiHandler.request<CompanyModel>(
-      call: dioClient.dio.post(ApiConstants.companies, data: company.toJson()..remove('id')),
+      call: apiService.post(ApiConstants.companies, data: company.toJson()..remove('id')),
       converter: (data) => CompanyModel.fromJson(data),
     );
   }
@@ -37,7 +37,7 @@ class CompanyRemoteDataSourceImpl implements CompanyRemoteDataSource {
   @override
   Future<Unit> updateMyCompany(CompanyModel company) async {
     await apiHandler.request<String>(
-      call: dioClient.dio.put('${ApiConstants.companies}/my', data: company.toJson()),
+      call: apiService.put('${ApiConstants.companies}/my', data: company.toJson()),
       converter: (data) => '',
     );
     return unit;
@@ -46,7 +46,7 @@ class CompanyRemoteDataSourceImpl implements CompanyRemoteDataSource {
   @override
   Future<List<CompanyModel>> getAllCompanies({int page = 1, int size = 20, String search = ''}) async {
     return await apiHandler.request<List<CompanyModel>>(
-      call: dioClient.dio.get(
+      call: apiService.get(
         ApiConstants.companies,
         queryParameters: {
           'PageNumber': page,
@@ -55,7 +55,6 @@ class CompanyRemoteDataSourceImpl implements CompanyRemoteDataSource {
         },
       ),
       converter: (data) {
-        // Handling both List and PagedResponse format from ASP.NET
         if (data is List) {
           return data.map((e) => CompanyModel.fromJson(e)).toList();
         } else if (data is Map<String, dynamic> && data['items'] != null) {
@@ -71,7 +70,7 @@ class CompanyRemoteDataSourceImpl implements CompanyRemoteDataSource {
   @override
   Future<Unit> deleteCompany(int id) async {
     await apiHandler.request<String>(
-      call: dioClient.dio.delete('${ApiConstants.companies}/$id'),
+      call: apiService.delete('${ApiConstants.companies}/$id'),
       converter: (data) => '',
     );
     return unit;

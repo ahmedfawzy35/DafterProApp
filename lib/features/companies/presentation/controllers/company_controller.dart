@@ -4,6 +4,7 @@ import '../../domain/usecases/get_my_company_usecase.dart';
 import '../../domain/usecases/create_company_usecase.dart';
 import '../../domain/usecases/update_my_company_usecase.dart';
 import '../../../../core/usecases/usecase.dart';
+import '../../../../core/utils/error_handler.dart';
 
 class CompanyController extends GetxController {
   final GetMyCompanyUseCase getMyCompanyUseCase;
@@ -63,7 +64,7 @@ class CompanyController extends GetxController {
     return result.fold(
       (failure) {
         error.value = failure.message;
-        Get.snackbar('Error', failure.message);
+        ErrorHandler.show(failure);
         return false;
       },
       (successOrUnit) {

@@ -1,80 +1,68 @@
 import 'package:get/get.dart';
-import 'package:jwt_decoder/jwt_decoder.dart';
-import '../../../../core/services/secure_storage_service.dart';
+import '../../../../core/services/token_manager.dart';
+import '../../../../core/services/auth_session_service.dart';
+import '../../../../core/services/permission_service.dart';
+import '../../../../core/services/logger_service.dart';
 import '../../../../routes/app_routes.dart';
-import '../../domain/usecases/login_usecase.dart';
 
 class SplashController extends GetxController {
-  final SecureStorageService _storage = Get.find<SecureStorageService>();
+  final TokenManager _tokenManager;
+  final AuthSessionService _sessionService;
+  final PermissionService _permissionService;
+  final ILoggerService _logger;
+
+  SplashController({
+    required TokenManager tokenManager,
+    required AuthSessionService sessionService,
+    required PermissionService permissionService,
+    required ILoggerService logger,
+  })  : _tokenManager = tokenManager,
+        _sessionService = sessionService,
+        _permissionService = permissionService,
+        _logger = logger;
 
   @override
   void onInit() {
     super.onInit();
+    _logger.info('[SPLASH] Starting application and checking session', tag: 'SplashController');
     _checkInitialRoute();
   }
 
   Future<void> _checkInitialRoute() async {
-    // Keep splash screen visible for a brief moment
-    await Future.delayed(const Duration(milliseconds: 500));
+    // Artificial delay for splash feel
+    await Future.delayed(const Duration(seconds: 2));
 
-    try {
-      final accessToken = await _storage.getToken('access_token');
-      final savedEmail = await _storage.getToken('saved_email');
-      final savedPassword = await _storage.getToken('saved_password');
-
-      if (accessToken != null && accessToken.isNotEmpty) {
-        bool isExpired = JwtDecoder.isExpired(accessToken);
-        if (!isExpired) {
-          _routeToApp(accessToken);
-          return;
-        }
-      }
-
-      // If token is expired or missing, check if we have remembered credentials
-      if (savedEmail != null && savedPassword != null && savedEmail.isNotEmpty && savedPassword.isNotEmpty) {
-        final loginUseCase = Get.find<LoginUseCase>();
-        final result = await loginUseCase(
-          LoginParams(email: savedEmail.trim(), password: savedPassword),
-        );
-
-        return result.fold(
-          (failure) => Get.offAllNamed(Routes.LOGIN),
-          (success) {
-            _routeToApp(success.accessToken);
-          },
-        );
-      }
-
-      // Default route
+    final hasToken = await _tokenManager.getAccessToken() != null;
+    if (!hasToken) {
       Get.offAllNamed(Routes.LOGIN);
-    } catch (e) {
-      Get.offAllNamed(Routes.LOGIN);
+      return;
     }
+
+    final isExpired = await _tokenManager.isAccessTokenExpired();
+    if (isExpired) {
+      // Logic for background refresh or direct login
+      final refreshSuccess = await _tryRefresh();
+      if (!refreshSuccess) {
+        Get.offAllNamed(Routes.LOGIN);
+        return;
+      }
+    }
+
+    // Session valid, load permissions and navigate
+    await _permissionService.loadFromSession();
+    
+    final route = await _sessionService.resolveInitialRoute(
+      platformRoute: Routes.SYSTEM_DASHBOARD,
+      companyRoute: Routes.HOME,
+    );
+
+    _logger.info('[SPLASH] Session valid, navigating to $route', tag: 'SplashController');
+    Get.offAllNamed(route);
   }
 
-  void _routeToApp(String token) {
-    try {
-      final decodedToken = JwtDecoder.decode(token);
-      bool isPlatformUser = false;
-      final claimKey = decodedToken.keys.firstWhere(
-        (k) =>
-            k.toLowerCase() == 'isplatformuser' ||
-            k.toLowerCase().endsWith('/isplatformuser'),
-        orElse: () => '',
-      );
-
-      if (claimKey.isNotEmpty) {
-        final value = decodedToken[claimKey].toString().toLowerCase();
-        isPlatformUser = (value == 'true' || value == '1');
-      }
-
-      if (isPlatformUser) {
-        Get.offAllNamed(Routes.SYSTEM_DASHBOARD);
-      } else {
-        Get.offAllNamed(Routes.HOME);
-      }
-    } catch (e) {
-      Get.offAllNamed(Routes.HOME);
-    }
+  Future<bool> _tryRefresh() async {
+    // If we have a refresh token logic, use it. For now, redirect to login if expired.
+    // The AuthInterceptor handles 401s during runtime, but splash needs a proactive check.
+    return false; 
   }
 }

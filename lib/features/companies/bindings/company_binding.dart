@@ -10,7 +10,7 @@ import '../presentation/controllers/company_controller.dart';
 class CompanyBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<CompanyRemoteDataSource>(() => CompanyRemoteDataSourceImpl(dioClient: Get.find(), apiHandler: Get.find()));
+    Get.lazyPut<CompanyRemoteDataSource>(() => CompanyRemoteDataSourceImpl(apiService: Get.find(), apiHandler: Get.find()));
     Get.lazyPut<ICompanyRepository>(() => CompanyRepositoryImpl(remoteDataSource: Get.find()));
     
     Get.lazyPut(() => GetMyCompanyUseCase(Get.find()));

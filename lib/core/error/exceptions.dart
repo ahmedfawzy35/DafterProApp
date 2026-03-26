@@ -16,6 +16,13 @@ class CacheException implements Exception {
 
 class UnauthorizedException implements Exception {
   final String message;
+  final String? code;
 
-  UnauthorizedException({this.message = 'Unauthorized access'});
+  UnauthorizedException({this.message = 'Unauthorized access', this.code});
+}
+
+class NetworkException implements Exception {
+  final String message;
+
+  NetworkException({this.message = 'Network Error'});
 }

@@ -17,6 +17,10 @@ class UsersRepositoryImpl implements IUsersRepository {
       final parsedId = int.tryParse(companyId) ?? 0;
       final models = await remoteDataSource.getUsersByCompany(parsedId);
       return Right(models.cast<User>());
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -29,6 +33,10 @@ class UsersRepositoryImpl implements IUsersRepository {
     try {
       final models = await remoteDataSource.getMyCompanyUsers();
       return Right(models.cast<User>());
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -42,6 +50,10 @@ class UsersRepositoryImpl implements IUsersRepository {
       final parsedId = int.tryParse(userId) ?? 0;
       final model = await remoteDataSource.getUserDetails(parsedId);
       return Right(model);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -55,6 +67,10 @@ class UsersRepositoryImpl implements IUsersRepository {
       final model = UserModel.fromEntity(user);
       final createdModel = await remoteDataSource.createUser(model, password);
       return Right(createdModel);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -68,6 +84,10 @@ class UsersRepositoryImpl implements IUsersRepository {
       final model = UserModel.fromEntity(user);
       await remoteDataSource.updateUser(model);
       return const Right(unit);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -81,6 +101,10 @@ class UsersRepositoryImpl implements IUsersRepository {
       final parsedId = int.tryParse(userId) ?? 0;
       await remoteDataSource.deleteUser(parsedId);
       return const Right(unit);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -94,6 +118,10 @@ class UsersRepositoryImpl implements IUsersRepository {
       final parsedId = int.tryParse(userId) ?? 0;
       await remoteDataSource.updateUserPermissions(parsedId, permissions);
       return const Right(unit);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -106,6 +134,10 @@ class UsersRepositoryImpl implements IUsersRepository {
     try {
       final roles = await remoteDataSource.getAvailableRoles();
       return Right(roles);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -118,6 +150,10 @@ class UsersRepositoryImpl implements IUsersRepository {
     try {
       final branches = await remoteDataSource.getAvailableBranches();
       return Right(branches);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {

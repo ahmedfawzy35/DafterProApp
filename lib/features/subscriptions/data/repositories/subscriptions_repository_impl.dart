@@ -19,6 +19,10 @@ class SubscriptionsRepositoryImpl implements ISubscriptionsRepository {
     try {
       final models = await remoteDataSource.getPlans();
       return Right(models);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -32,6 +36,10 @@ class SubscriptionsRepositoryImpl implements ISubscriptionsRepository {
       final model = PlanModel.fromEntity(plan);
       final createdModel = await remoteDataSource.createPlan(model);
       return Right(createdModel);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -44,6 +52,10 @@ class SubscriptionsRepositoryImpl implements ISubscriptionsRepository {
     try {
       final models = await remoteDataSource.getPlugins();
       return Right(models);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -57,6 +69,10 @@ class SubscriptionsRepositoryImpl implements ISubscriptionsRepository {
       final model = PluginModel.fromEntity(plugin);
       final createdModel = await remoteDataSource.createPlugin(model);
       return Right(createdModel);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -69,6 +85,10 @@ class SubscriptionsRepositoryImpl implements ISubscriptionsRepository {
     try {
       final model = await remoteDataSource.getCompanySubscriptionStatus(companyId);
       return Right(model);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {
@@ -81,6 +101,10 @@ class SubscriptionsRepositoryImpl implements ISubscriptionsRepository {
     try {
       await remoteDataSource.assignSubscriptionToCompany(companyId, planId, pluginIds);
       return const Right(unit);
+    } on NetworkException {
+      return const Left(NetworkFailure());
+    } on UnauthorizedException catch (e) {
+      return Left(AuthFailure(e.message, reason: e.code == '403' ? AuthFailureReason.unauthorized : AuthFailureReason.sessionExpired));
     } on ServerException catch (e) {
       return Left(ServerFailure(e.message));
     } catch (_) {

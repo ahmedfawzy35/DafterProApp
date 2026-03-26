@@ -1,16 +1,17 @@
 import 'package:dio/dio.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:dio/io.dart';
 import '../constants/api_constants.dart';
-import '../services/secure_storage_service.dart';
+import '../services/token_manager.dart';
+import '../services/logger_service.dart';
 import 'auth_interceptor.dart';
+import 'logging_interceptor.dart';
 
 class DioClient {
   late final Dio dio;
 
-  DioClient(SecureStorageService secureStorageService) {
+  DioClient(TokenManager tokenManager, ILoggerService logger) {
     dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
@@ -23,28 +24,18 @@ class DioClient {
       ),
     );
 
-    // Apply standard interceptors
-    dio.interceptors.add(AuthInterceptor(secureStorageService, dio));
+    // Auth interceptor uses TokenManager as source of truth
+    dio.interceptors.add(AuthInterceptor(tokenManager, dio, logger));
 
-    // Apply Logger only in debug mode
     if (kDebugMode) {
-      dio.interceptors.add(
-        PrettyDioLogger(
-          requestHeader: true,
-          requestBody: true,
-          responseBody: true,
-          responseHeader: false,
-          error: true,
-          compact: true,
-          maxWidth: 90,
-        ),
-      );
-      
-      // Accept Self-Signed Dev Certificates
+      dio.interceptors.add(LoggingInterceptor(logger));
+
+      // Accept self-signed dev certificates
       dio.httpClientAdapter = IOHttpClientAdapter(
         createHttpClient: () {
           final client = HttpClient();
-          client.badCertificateCallback = (X509Certificate cert, String host, int port) => true;
+          client.badCertificateCallback =
+              (X509Certificate cert, String host, int port) => true;
           return client;
         },
       );
