@@ -58,6 +58,7 @@ class SystemDashboardBinding extends Bindings {
     // ── Controllers ───────────────────────────────────────────────────────
     Get.lazyPut(
       () => SystemDashboardController(getCurrentUserUseCase: Get.find()),
+      fenix: true,
     );
     Get.lazyPut(
       () => SystemCompaniesController(
@@ -66,6 +67,7 @@ class SystemDashboardBinding extends Bindings {
         updateCompany: Get.find(),
         deleteCompany: Get.find(),
       ),
+      fenix: true,
     );
     Get.lazyPut(
       () => CompanyOperationsController(

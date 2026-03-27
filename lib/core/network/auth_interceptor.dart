@@ -146,6 +146,9 @@ class AuthInterceptor extends Interceptor {
 
   void _forceLogout() async {
     await _tokenManager.clearTokens();
+    if (Get.isRegistered<PermissionService>()) {
+      Get.find<PermissionService>().clear();
+    }
     Get.offAllNamed(Routes.LOGIN);
   }
 }

@@ -14,7 +14,9 @@ class CompanyOperationsMapper {
     return CompanyOperationsViewModel(
       planName: data.currentPlan?.name ?? 'No Plan',
       expiryLabel: DateFormatter.format(data.endDate),
-      statusLabel: data.isActive ? 'Active' : 'Expired',
+      statusLabel: data.isActive
+          ? (data.status.toLowerCase() == 'active' ? 'Active' : data.status)
+          : 'Expired',
       statusTone: data.isActive
           ? SubscriptionStatusTone.active
           : SubscriptionStatusTone.expired,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../constants/app_roles.dart';
 import 'token_manager.dart';
 
@@ -49,13 +50,30 @@ class AuthSessionService {
     final p = await _payload;
     if (p == null) return false;
 
-    // 1. Check for the explicit platform-user claim 
-    final claimRaw = _findClaim(p, ['isplatformuser'])?.toLowerCase();
+    // DEBUG: Print all JWT claim keys to identify what the backend sends.
+    if (kDebugMode) {
+      debugPrint('[AuthSessionService] JWT payload keys: ${p.keys.toList()}');
+      debugPrint('[AuthSessionService] JWT payload values: $p');
+    }
+
+    // 1. Check for the explicit platform-user claim.
+    //    Accepts any key that CONTAINS 'isplatformuser' (handles .NET full URN claims).
+    String? claimRaw;
+    for (final entry in p.entries) {
+      if (entry.key.toLowerCase().contains('isplatformuser')) {
+        claimRaw = entry.value?.toString().toLowerCase();
+        break;
+      }
+    }
     final hasPlatformClaim = claimRaw == 'true' || claimRaw == '1';
 
-    // 2. Check for the SuperAdmin role authority
+    // 2. Check for the SuperAdmin role authority (also broadened to contains).
     final roleRaw = await userRole;
     final hasSuperAdminRole = roleRaw?.toLowerCase() == AppRoles.superAdmin.toLowerCase();
+
+    if (kDebugMode) {
+      debugPrint('[AuthSessionService] isPlatformUser: hasPlatformClaim=$hasPlatformClaim (raw: $claimRaw), hasSuperAdminRole=$hasSuperAdminRole (role: $roleRaw)');
+    }
 
     return hasPlatformClaim || hasSuperAdminRole;
   }

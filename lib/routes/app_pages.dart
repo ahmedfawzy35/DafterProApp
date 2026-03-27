@@ -15,6 +15,10 @@ import '../features/users/bindings/user_binding.dart';
 import '../features/users/presentation/screens/users_list_screen.dart';
 import '../features/users/presentation/screens/user_form_screen.dart';
 import '../features/users/presentation/screens/permissions_screen.dart';
+import '../features/branches/bindings/branches_binding.dart';
+import '../features/branches/presentation/screens/branches_list_screen.dart';
+import '../features/branches/presentation/screens/branch_form_screen.dart';
+import '../../core/constants/app_permissions.dart';
 import 'guards/auth_guard.dart';
 import 'guards/guest_guard.dart';
 import 'guards/permission_route_guard.dart';
@@ -89,6 +93,24 @@ class AppPages {
       middlewares: [
         AuthGuard(),
         PermissionRouteGuard(requiredPermissions: const ['EditUserPermissions']),
+      ],
+    ),
+    GetPage(
+      name: Routes.BRANCHES_LIST,
+      page: () => const BranchesListScreen(),
+      binding: BranchesBinding(),
+      middlewares: [
+        AuthGuard(),
+        PermissionRouteGuard(requiredPermissions: const [AppPermissions.settingsBranches]),
+      ],
+    ),
+    GetPage(
+      name: Routes.BRANCH_FORM,
+      page: () => const BranchFormScreen(),
+      binding: BranchesBinding(),
+      middlewares: [
+        AuthGuard(),
+        PermissionRouteGuard(requiredPermissions: const [AppPermissions.settingsBranches]),
       ],
     ),
     GetPage(

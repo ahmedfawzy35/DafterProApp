@@ -33,7 +33,7 @@ class CompanyOperationsData {
       endDate: DateTime.tryParse(status.endDate) ?? DateTime.now(),
       daysRemaining: status.daysRemaining,
       activePlugins: status.activePlugins,
-      isActive: status.status.toLowerCase() == 'active',
+      isActive: status.status.toLowerCase() == 'active' || status.daysRemaining > 0,
     );
   }
 }

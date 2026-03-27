@@ -18,15 +18,17 @@ class SubscriptionStatusModel extends SubscriptionStatus {
     PlanModel? planModel;
     if (rawParams['plan'] != null) {
       planModel = PlanModel.fromJson(rawParams['plan']);
-       planModel = PlanModel(
-         id: '', 
-         name: rawParams['planName'],
-         displayName: rawParams['planName'],
-         monthlyPrice: 0.0,
-         annualPrice: 0.0,
-         maxUsers: 0,
-         maxBranches: 0,
-       );
+    } else if (rawParams['planName'] != null) {
+      // Fallback for flat structure
+      planModel = PlanModel(
+        id: rawParams['planId']?.toString() ?? '',
+        name: rawParams['planName'].toString(),
+        displayName: rawParams['planName'].toString(),
+        monthlyPrice: 0.0,
+        annualPrice: 0.0,
+        maxUsers: 0,
+        maxBranches: 0,
+      );
     }
     
     List<PluginModel> pluginsList = [];

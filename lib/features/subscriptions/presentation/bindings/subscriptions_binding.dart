@@ -10,27 +10,44 @@ import '../../domain/repositories/subscriptions_repository.dart';
 class SubscriptionsBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<SubscriptionsRemoteDataSource>(() => SubscriptionsRemoteDataSourceImpl(
-          apiService: Get.find<ApiService>(),
-          apiHandler: Get.find<ApiHandler>(),
-        ));
-    
-    Get.lazyPut<ISubscriptionsRepository>(() => SubscriptionsRepositoryImpl(
-          remoteDataSource: Get.find<SubscriptionsRemoteDataSource>(),
-        ));
+    Get.lazyPut<SubscriptionsRemoteDataSource>(
+      () => SubscriptionsRemoteDataSourceImpl(
+        apiService: Get.find<ApiService>(),
+        apiHandler: Get.find<ApiHandler>(),
+      ),
+      fenix: true,
+    );
 
-    Get.lazyPut(() => GetPlansUseCase(Get.find<ISubscriptionsRepository>()));
-    Get.lazyPut(() => CreatePlanUseCase(Get.find<ISubscriptionsRepository>()));
-    Get.lazyPut(() => GetPluginsUseCase(Get.find<ISubscriptionsRepository>()));
-    Get.lazyPut(() => CreatePluginUseCase(Get.find<ISubscriptionsRepository>()));
-    Get.lazyPut(() => GetCompanySubscriptionStatusUseCase(Get.find<ISubscriptionsRepository>()));
-    Get.lazyPut(() => AssignSubscriptionUseCase(Get.find<ISubscriptionsRepository>()));
+    Get.lazyPut<ISubscriptionsRepository>(
+      () => SubscriptionsRepositoryImpl(
+        remoteDataSource: Get.find<SubscriptionsRemoteDataSource>(),
+      ),
+      fenix: true,
+    );
 
-    Get.lazyPut(() => SubscriptionsController(
-          getPlansUseCase: Get.find(),
-          createPlanUseCase: Get.find(),
-          getPluginsUseCase: Get.find(),
-          createPluginUseCase: Get.find(),
-        ));
+    Get.lazyPut(() => GetPlansUseCase(Get.find<ISubscriptionsRepository>()),
+        fenix: true);
+    Get.lazyPut(() => CreatePlanUseCase(Get.find<ISubscriptionsRepository>()),
+        fenix: true);
+    Get.lazyPut(() => GetPluginsUseCase(Get.find<ISubscriptionsRepository>()),
+        fenix: true);
+    Get.lazyPut(() => CreatePluginUseCase(Get.find<ISubscriptionsRepository>()),
+        fenix: true);
+    Get.lazyPut(
+        () => GetCompanySubscriptionStatusUseCase(
+            Get.find<ISubscriptionsRepository>()),
+        fenix: true);
+    Get.lazyPut(() => AssignSubscriptionUseCase(Get.find<ISubscriptionsRepository>()),
+        fenix: true);
+
+    Get.lazyPut(
+      () => SubscriptionsController(
+        getPlansUseCase: Get.find(),
+        createPlanUseCase: Get.find(),
+        getPluginsUseCase: Get.find(),
+        createPluginUseCase: Get.find(),
+      ),
+      fenix: true,
+    );
   }
 }

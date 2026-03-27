@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import '../../branches/bindings/branches_binding.dart';
 import '../data/datasources/companies_remote_data_source.dart';
 import '../data/repositories/companies_repository_impl.dart';
 import '../domain/repositories/companies_repository.dart';
@@ -20,5 +21,10 @@ class CompanyBinding extends Bindings {
       createCompanyUseCase: Get.find(),
       updateCompanyUseCase: Get.find(),
     ));
+
+    // Register branches dependencies for the dashboard tab
+    Get.putAsync<void>(() async {
+       BranchesBinding().dependencies();
+    });
   }
 }

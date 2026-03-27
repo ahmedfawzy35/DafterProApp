@@ -13,6 +13,7 @@ import '../models/company_operations_view_model.dart';
 import '../models/subscription_status_tone.dart';
 import '../widgets/assign_subscription_dialog.dart';
 import '../../../../core/widgets/permission_guard.dart';
+import '../../../branches/presentation/screens/branches_list_screen.dart';
 
 class SystemCompanyOperationsScreen extends StatefulWidget {
   const SystemCompanyOperationsScreen({super.key});
@@ -101,7 +102,7 @@ class _SystemCompanyOperationsScreenState
           title: Text('${company.name} - Operations Hub'),
         ),
         body: DefaultTabController(
-          length: 2,
+          length: 3,
           child: Column(
             children: [
               _buildCompanyHeader(context, company),
@@ -112,6 +113,7 @@ class _SystemCompanyOperationsScreenState
                 tabs: [
                   Tab(icon: Icon(Icons.people), text: 'User Management'),
                   Tab(icon: Icon(Icons.subscriptions), text: 'Subscriptions'),
+                  Tab(icon: Icon(Icons.store), text: 'Branches'),
                 ],
               ),
               Expanded(
@@ -119,6 +121,7 @@ class _SystemCompanyOperationsScreenState
                   children: [
                     _buildUsersTab(context, company),
                     _buildSubscriptionsTab(context),
+                    _buildBranchesTab(context, company),
                   ],
                 ),
               ),
@@ -468,6 +471,28 @@ class _SystemCompanyOperationsScreenState
               ],
             );
           }),
+        ),
+      ],
+    );
+  }
+  Widget _buildBranchesTab(BuildContext context, Company company) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('Company Branches',
+                  style: TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
+              const Text('Inspection Mode',
+                  style: TextStyle(color: Colors.grey)),
+            ],
+          ),
+        ),
+        const Expanded(
+          child: BranchesListScreen(isInspectionMode: true),
         ),
       ],
     );

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/system_dashboard_controller.dart';
-import '../models/dashboard_tab.dart';
-import '../../../../routes/app_routes.dart';
+import '../../../../shared/models/dashboard_tab.dart';
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/localization/localization_controller.dart';
 import 'package:window_manager/window_manager.dart';
@@ -99,8 +99,9 @@ class SystemDashboardScreen extends GetView<SystemDashboardController> {
                  leading: const Icon(Icons.logout, color: Colors.redAccent),
                  title: Text(AppStrings.logout.tr, style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
                  hoverColor: Colors.redAccent.withValues(alpha: 0.1),
-                 onTap: () {
-                   Get.offAllNamed(Routes.LOGIN);
+                 onTap: () async {
+                   final authController = Get.find<AuthController>();
+                   await authController.logout();
                  },
                ),
                const SizedBox(height: 16),

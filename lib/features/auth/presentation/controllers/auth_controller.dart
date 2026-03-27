@@ -73,11 +73,22 @@ class AuthController extends GetxController {
         // Save tokens
         await _tokenManager.saveTokens(authResponse.accessToken, authResponse.refreshToken);
         
+        // ── DEBUG: Dump JWT payload to diagnose isPlatformUser ─────────────────
+        if (authResponse.accessToken.isNotEmpty) {
+          final payload = await _tokenManager.decodeAccessToken();
+          _logger.debug('[AUTH-DEBUG] JWT keys: ${payload?.keys.toList()}', tag: 'AuthController');
+          _logger.debug('[AUTH-DEBUG] JWT payload: $payload', tag: 'AuthController');
+        }
+        // ──────────────────────────────────────────────────────────────────────
+
         // Save RememberMe flag only (no credentials stored)
         await _tokenManager.setRememberMe(rememberMe.value);
 
         // Reload permissions into memory for immediate UI/Route evaluation
         await _permissionService.loadFromSession();
+        
+        _logger.debug('[AUTH-DEBUG] isPlatformUser: ${_permissionService.isPlatformUser}', tag: 'AuthController');
+        _logger.debug('[AUTH-DEBUG] roles: ${_permissionService.currentRoles}', tag: 'AuthController');
 
         // Delegate routing to AuthSessionService
         final route = await _sessionService.resolveInitialRoute(

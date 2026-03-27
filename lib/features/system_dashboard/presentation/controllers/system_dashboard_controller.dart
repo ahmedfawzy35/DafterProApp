@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import '../models/dashboard_tab.dart';
+import '../../../../shared/models/dashboard_tab.dart';
 import '../../../auth/domain/usecases/get_current_user_usecase.dart';
 import '../../../../core/entities/user.dart';
 import '../../../../core/usecases/usecase.dart';

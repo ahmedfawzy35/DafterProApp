@@ -26,12 +26,6 @@ class SystemCompaniesController extends GetxController {
   final state = Rx<ViewState<List<Company>>>(const Initial());
   final isSaving = false.obs;
 
-  // Expose list for easy Obx access
-  List<Company> get companies =>
-      state.value is Success<List<Company>>
-          ? (state.value as Success<List<Company>>).data
-          : [];
-
   bool get isLoading => state.value is Loading<List<Company>>;
 
   // ── UIEvent stream ────────────────────────────────────────────────────────
@@ -50,14 +44,31 @@ class SystemCompaniesController extends GetxController {
     _eventController.close();
     super.onClose();
   }
-
   // ── Queries ───────────────────────────────────────────────────────────────
 
-  void onSearchChanged(String query) => fetchCompanies(search: query.trim());
+  final RxString _searchQuery = ''.obs;
 
-  Future<void> fetchCompanies({String search = ''}) async {
+  void onSearchChanged(String query) {
+    _searchQuery.value = query.trim().toLowerCase();
+  }
+
+  // Expose list for easy Obx access
+  List<Company> get companies {
+    if (state.value is Success<List<Company>>) {
+      final all = (state.value as Success<List<Company>>).data;
+      if (_searchQuery.value.isEmpty) return all;
+      return all.where((c) {
+        final nameMatches = c.name?.toLowerCase().contains(_searchQuery.value) ?? false;
+        final taxIdMatches = c.taxId?.toLowerCase().contains(_searchQuery.value) ?? false;
+        return nameMatches || taxIdMatches;
+      }).toList();
+    }
+    return [];
+  }
+
+  Future<void> fetchCompanies() async {
     state.value = const Loading();
-    final result = await _getAllCompanies(search: search);
+    final result = await _getAllCompanies();
     result.fold(
       (failure) {
         state.value = Error(failure);

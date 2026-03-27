@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Presentation model representing a single open tab in the System Dashboard.
+/// Presentation model representing a single open tab in a Dashboard.
 /// Lives in the PRESENTATION layer — carries a [Widget] view, so it cannot
 /// exist in the domain layer.
 class DashboardTab {

@@ -3,6 +3,8 @@ import '../../domain/entities/company.dart';
 import '../../domain/usecases/company_usecases.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../../../core/utils/error_handler.dart';
+import '../../../../core/error/failures.dart';
+import '../../../../shared/models/dashboard_tab.dart';
 
 class CompanyController extends GetxController {
   final GetMyCompanyUseCase getMyCompanyUseCase;
@@ -20,6 +22,38 @@ class CompanyController extends GetxController {
   final isSaving = false.obs;
   final error = ''.obs;
 
+  // ── Tab Management ──
+  final RxList<DashboardTab> openTabs = <DashboardTab>[].obs;
+  final RxInt activeTabIndex = 0.obs;
+
+  void openTab(DashboardTab newTab) {
+    final existingIndex = openTabs.indexWhere((t) => t.id == newTab.id);
+    if (existingIndex != -1) {
+      activeTabIndex.value = existingIndex;
+    } else {
+      openTabs.add(newTab);
+      activeTabIndex.value = openTabs.length - 1;
+    }
+  }
+
+  void closeTab(String id) {
+    final index = openTabs.indexWhere((t) => t.id == id);
+    if (index != -1) {
+      openTabs.removeAt(index);
+      if (openTabs.isEmpty) {
+        activeTabIndex.value = 0;
+      } else if (activeTabIndex.value >= index) {
+        if (activeTabIndex.value >= openTabs.length) {
+          activeTabIndex.value = openTabs.length - 1;
+        } else if (activeTabIndex.value == index) {
+          activeTabIndex.value = index > 0 ? index - 1 : 0;
+        } else {
+          activeTabIndex.value--;
+        }
+      }
+    }
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -32,8 +66,16 @@ class CompanyController extends GetxController {
     final result = await getMyCompanyUseCase(NoParams());
     result.fold(
       (failure) {
-        if (failure.message.contains('404') || failure.message.toLowerCase().contains('not found')) {
-          error.value = ''; // 404 means no company setup yet, totally normal.
+        final msg = failure.message.toLowerCase();
+        // Silent cases:
+        // - 404 / "not found": no company set up yet (normal for new tenants)
+        // - AuthFailure.unauthorized (403): platform user has no company context
+        final isSilent = msg.contains('404') ||
+            msg.contains('not found') ||
+            (failure is AuthFailure &&
+                failure.reason == AuthFailureReason.unauthorized);
+        if (isSilent) {
+          error.value = '';
         } else {
           error.value = failure.message;
         }

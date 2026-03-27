@@ -26,8 +26,8 @@ class PlanModel extends Plan {
   factory PlanModel.fromJson(Map<String, dynamic> json) {
     return PlanModel(
       id: json['id']?.toString() ?? '',
-      name: json['name']?.toString() ?? '',
-      displayName: json['displayName']?.toString() ?? '',
+      name: (json['name'] ?? json['planName'])?.toString() ?? '',
+      displayName: (json['displayName'] ?? json['planName'] ?? json['name'])?.toString() ?? '',
       monthlyPrice: (json['monthlyPrice'] as num?)?.toDouble() ?? 0.0,
       annualPrice: (json['annualPrice'] as num?)?.toDouble() ?? 0.0,
       maxUsers: json['maxUsers'] as int? ?? 0,
