@@ -230,7 +230,7 @@ class _SystemCompanyOperationsScreenState
                   style: TextStyle(
                       fontSize: 18, fontWeight: FontWeight.bold)),
               PermissionGuard(
-                hasAnyPermission: const [AppPermissions.usersCreate],
+                hasAnyPermission: const [AppPermissions.platformUsersManage],
                 child: ElevatedButton.icon(
                   onPressed: () => Get.toNamed(
                     Routes.USER_FORM,
@@ -323,20 +323,20 @@ class _SystemCompanyOperationsScreenState
                         const PopupMenuItem(
                             value: 'edit',
                             child: PermissionGuard(
-                              hasAnyPermission: [AppPermissions.usersUpdate],
+                              hasAnyPermission: [AppPermissions.platformUsersManage],
                               child: Text('Edit'),
                             )),
                         const PopupMenuItem(
                             value: 'permissions',
                             child: PermissionGuard(
-                              // Using usersUpdate for general management of users. You could also map this to usersManage or similar if present.
-                              hasAnyPermission: [AppPermissions.usersUpdate],
+                              // Using platformUsersManage for general management of users.
+                              hasAnyPermission: [AppPermissions.platformUsersManage],
                               child: Text('Permissions'),
                             )),
                         const PopupMenuItem(
                           value: 'delete',
                           child: PermissionGuard(
-                            hasAnyPermission: [AppPermissions.usersDelete],
+                            hasAnyPermission: [AppPermissions.platformUsersManage],
                             child: Text('Delete',
                                 style:
                                     TextStyle(color: Colors.red)),
@@ -366,7 +366,7 @@ class _SystemCompanyOperationsScreenState
                   style: TextStyle(
                       fontSize: 18, fontWeight: FontWeight.bold)),
               PermissionGuard(
-                hasAnyPermission: const [AppPermissions.subscriptionsManage],
+                hasAnyPermission: const [AppPermissions.platformSubscriptionsManage],
                 child: ElevatedButton.icon(
                   onPressed: controller.showAssignSubscriptionDialog,
                   icon: const Icon(Icons.workspace_premium),
@@ -425,7 +425,7 @@ class _SystemCompanyOperationsScreenState
                         ),
                         trailing: vm.isActive
                             ? PermissionGuard(
-                                hasAnyPermission: const [AppPermissions.subscriptionsManage],
+                                hasAnyPermission: const [AppPermissions.platformSubscriptionsManage],
                                 fallback: Text(vm.statusLabel,
                                     style: TextStyle(
                                         color: statusColor,

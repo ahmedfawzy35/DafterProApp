@@ -4,10 +4,11 @@ import '../../../../core/usecases/usecase.dart';
 import '../entities/company.dart';
 import '../repositories/companies_repository.dart';
 
-class UpdateMyCompanyUseCase implements UseCase<Unit, Company> {
+/// Command: Updates an existing company.
+class UpdateCompanyUseCase implements UseCase<Unit, Company> {
   final ICompanyRepository repository;
 
-  UpdateMyCompanyUseCase(this.repository);
+  UpdateCompanyUseCase(this.repository);
 
   @override
   Future<Either<Failure, Unit>> call(Company params) async {

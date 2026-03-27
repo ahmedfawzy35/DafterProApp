@@ -1,3 +1,4 @@
+import '../constants/app_roles.dart';
 import 'token_manager.dart';
 
 /// Decodes and exposes session data from the JWT access token.
@@ -42,12 +43,21 @@ class AuthSessionService {
 
   // ─── Platform User ─────────────────────────────────────────────────────────────
 
-  /// Returns true if the current user is a platform-level SuperAdmin.
+  /// Returns true if the current user is a platform-level authority (SuperAdmin).
+  /// This is the Single Source of Truth for platform-level access logic.
   Future<bool> get isPlatformUser async {
     final p = await _payload;
     if (p == null) return false;
-    final raw = _findClaim(p, ['isplatformuser'])?.toLowerCase();
-    return raw == 'true' || raw == '1';
+
+    // 1. Check for the explicit platform-user claim 
+    final claimRaw = _findClaim(p, ['isplatformuser'])?.toLowerCase();
+    final hasPlatformClaim = claimRaw == 'true' || claimRaw == '1';
+
+    // 2. Check for the SuperAdmin role authority
+    final roleRaw = await userRole;
+    final hasSuperAdminRole = roleRaw?.toLowerCase() == AppRoles.superAdmin.toLowerCase();
+
+    return hasPlatformClaim || hasSuperAdminRole;
   }
 
   // ─── Role ─────────────────────────────────────────────────────────────────────

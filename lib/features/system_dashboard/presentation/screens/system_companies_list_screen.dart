@@ -66,7 +66,7 @@ class _SystemCompaniesListScreenState
         title: const Text('Companies Management'),
         actions: [
           PermissionGuard(
-            hasAnyPermission: [AppPermissions.companiesCreate],
+            hasAnyPermission: [AppPermissions.platformCompaniesManage],
             child: IconButton(
               icon: const Icon(Icons.add_circle_outline, size: 28),
               onPressed: controller.navigateToAddCompany,
@@ -232,7 +232,7 @@ class _SystemCompaniesListScreenState
                       const PopupMenuItem(
                         value: 'edit',
                         child: PermissionGuard(
-                          hasAnyPermission: [AppPermissions.companiesUpdate],
+                          hasAnyPermission: [AppPermissions.platformCompaniesManage],
                           child: Row(
                             children: [
                               Icon(Icons.edit, size: 18, color: Colors.blueAccent),
@@ -245,7 +245,7 @@ class _SystemCompaniesListScreenState
                       const PopupMenuItem(
                         value: 'delete',
                         child: PermissionGuard(
-                          hasAnyPermission: [AppPermissions.companiesDelete],
+                          hasAnyPermission: [AppPermissions.platformCompaniesManage],
                           child: Row(
                             children: [
                               Icon(Icons.delete, size: 18, color: Colors.redAccent),

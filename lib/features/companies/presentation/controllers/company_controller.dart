@@ -1,20 +1,18 @@
 import 'package:get/get.dart';
 import '../../domain/entities/company.dart';
-import '../../domain/usecases/get_my_company_usecase.dart';
-import '../../domain/usecases/create_company_usecase.dart';
-import '../../domain/usecases/update_my_company_usecase.dart';
+import '../../domain/usecases/company_usecases.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../../../core/utils/error_handler.dart';
 
 class CompanyController extends GetxController {
   final GetMyCompanyUseCase getMyCompanyUseCase;
   final CreateCompanyUseCase createCompanyUseCase;
-  final UpdateMyCompanyUseCase updateMyCompanyUseCase;
+  final UpdateCompanyUseCase updateCompanyUseCase;
 
   CompanyController({
     required this.getMyCompanyUseCase,
     required this.createCompanyUseCase,
-    required this.updateMyCompanyUseCase,
+    required this.updateCompanyUseCase,
   });
 
   final Rx<Company?> myCompany = Rx<Company?>(null);
@@ -57,7 +55,7 @@ class CompanyController extends GetxController {
     
     final result = isNew 
       ? await createCompanyUseCase(company)
-      : await updateMyCompanyUseCase(company);
+      : await updateCompanyUseCase(company);
       
     isSaving.value = false;
     

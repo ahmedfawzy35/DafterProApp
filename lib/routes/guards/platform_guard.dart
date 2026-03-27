@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../core/constants/app_roles.dart';
 import '../../core/services/permission_service.dart';
 import '../app_routes.dart';
 
@@ -20,13 +19,11 @@ class PlatformGuard extends GetMiddleware {
       return const RouteSettings(name: Routes.LOGIN);
     }
 
-    // Explicit check for the SuperAdmin role as the platform authority rule
-    final isSuperAdmin = permissionService.hasRole(AppRoles.superAdmin);
-    
-    if (!isSuperAdmin) {
+    // Use the unified platform user check from PermissionService
+    if (!permissionService.isPlatformUser) {
       // Prevent standard tenant users or unauthorized platform users
-      // from entering platform routes.
-      return const RouteSettings(name: Routes.SYSTEM_DASHBOARD);
+      // from entering platform routes. Redirect to the safe HOME route.
+      return const RouteSettings(name: Routes.HOME);
     }
 
     return null; // Authorized

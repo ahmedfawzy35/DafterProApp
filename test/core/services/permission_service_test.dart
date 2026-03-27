@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get/get.dart';
 import 'package:dafter_pro_app/core/services/permission_service.dart';
 import 'package:dafter_pro_app/core/services/auth_session_service.dart';
 import 'package:dafter_pro_app/core/constants/app_permissions.dart';
@@ -15,19 +14,22 @@ void main() {
   setUp(() {
     mockSessionService = MockAuthSessionService();
     service = PermissionService(mockSessionService);
+    
+    // Default mock for sessions
+    when(() => mockSessionService.isPlatformUser).thenAnswer((_) async => false);
   });
 
   group('PermissionService - loadFromSession', () {
     test('should extract permissions and roles effectively', () async {
       when(() => mockSessionService.permissions)
-          .thenAnswer((_) async => [AppPermissions.companiesCreate, 'ANOTHER_PERM']);
+          .thenAnswer((_) async => [AppPermissions.platformCompaniesManage, 'ANOTHER_PERM']);
       when(() => mockSessionService.userRole)
           .thenAnswer((_) async => 'Admin');
 
       await service.loadFromSession();
 
       expect(service.currentPermissions,
-          containsAll([AppPermissions.companiesCreate.toLowerCase(), 'another_perm']));
+          containsAll([AppPermissions.platformCompaniesManage.toLowerCase(), 'another_perm']));
       expect(service.currentRoles, contains('admin'));
     });
 
@@ -45,26 +47,43 @@ void main() {
   group('Permission Checks', () {
     setUp(() async {
       when(() => mockSessionService.permissions)
-          .thenAnswer((_) async => [AppPermissions.usersCreate, AppPermissions.usersDelete]);
+          .thenAnswer((_) async => [AppPermissions.employeesCreate, AppPermissions.employeesDelete]);
       when(() => mockSessionService.userRole).thenAnswer((_) async => null);
       await service.loadFromSession();
     });
 
     test('hasPermission performs case-insensitive exact check', () {
-      expect(service.hasPermission(AppPermissions.usersCreate), isTrue);
+      expect(service.hasPermission(AppPermissions.employeesCreate), isTrue);
       // Case insensitivity
-      expect(service.hasPermission(AppPermissions.usersCreate.toUpperCase()), isTrue);
-      expect(service.hasPermission(AppPermissions.usersUpdate), isFalse);
+      expect(service.hasPermission(AppPermissions.employeesCreate.toUpperCase()), isTrue);
+      expect(service.hasPermission(AppPermissions.employeesEdit), isFalse);
     });
 
     test('hasAnyPermission returns true if at least one matches', () {
-      expect(service.hasAnyPermission([AppPermissions.usersCreate, AppPermissions.usersUpdate]), isTrue);
-      expect(service.hasAnyPermission([AppPermissions.usersUpdate, AppPermissions.companiesView]), isFalse);
+      expect(service.hasAnyPermission([AppPermissions.employeesCreate, AppPermissions.employeesEdit]), isTrue);
+      expect(service.hasAnyPermission([AppPermissions.employeesEdit, AppPermissions.platformCompaniesView]), isFalse);
     });
 
     test('hasAllPermissions returns true only if all match', () {
-      expect(service.hasAllPermissions([AppPermissions.usersCreate, AppPermissions.usersDelete]), isTrue);
-      expect(service.hasAllPermissions([AppPermissions.usersCreate, AppPermissions.usersUpdate]), isFalse);
+      expect(service.hasAllPermissions([AppPermissions.employeesCreate, AppPermissions.employeesDelete]), isTrue);
+      expect(service.hasAllPermissions([AppPermissions.employeesCreate, AppPermissions.employeesEdit]), isFalse);
+    });
+  });
+
+  group('Platform Authority Bypass', () {
+    test('isPlatformUser should bypass all permission checks', () async {
+      // Setup a platform user with NO permissions
+      when(() => mockSessionService.isPlatformUser).thenAnswer((_) async => true);
+      when(() => mockSessionService.permissions).thenAnswer((_) async => []);
+      when(() => mockSessionService.userRole).thenAnswer((_) async => AppRoles.superAdmin);
+      
+      await service.loadFromSession();
+      
+      expect(service.isPlatformUser, isTrue);
+      // Should return true even if permission set is empty
+      expect(service.hasPermission('ANY_RANDOM_PERMISSION'), isTrue);
+      expect(service.hasAnyPermission(['a', 'b', 'c']), isTrue);
+      expect(service.hasAllPermissions(['x', 'y']), isTrue);
     });
   });
 
@@ -90,7 +109,7 @@ void main() {
   group('Lifecycle', () {
     test('clear() empties roles and permissions', () async {
       when(() => mockSessionService.permissions)
-          .thenAnswer((_) async => [AppPermissions.companiesCreate]);
+          .thenAnswer((_) async => [AppPermissions.platformCompaniesManage]);
       when(() => mockSessionService.userRole).thenAnswer((_) async => 'Admin');
       
       await service.loadFromSession();

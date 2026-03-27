@@ -25,10 +25,10 @@ class PermissionRouteGuard extends GetMiddleware {
       return const RouteSettings(name: Routes.LOGIN);
     }
 
-    // Platform user overriding standard routes is generally allowed, but per 
-    // strictly enforced requirements, tenant routes require specific permissions.
-    // If we want a SuperAdmin to bypass tenant checks, we could check here. 
-    // We will evaluate standard permission grants strictly inside permissionService.
+    // Platform user overriding standard routes is explicitly allowed.
+    if (permissionService.isPlatformUser) {
+      return null; // Authorized bypass
+    }
     
     bool hasAccess;
     if (requireAll) {

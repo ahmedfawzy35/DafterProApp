@@ -16,6 +16,7 @@ import '../../auth/domain/usecases/get_current_user_usecase.dart';
 import '../../subscriptions/presentation/bindings/subscriptions_binding.dart';
 import '../../subscriptions/domain/usecases/get_company_operations_data_usecase.dart';
 import '../../subscriptions/domain/usecases/get_subscription_form_details_usecase.dart';
+import '../../users/bindings/user_binding.dart';
 
 
 class SystemDashboardBinding extends Bindings {
@@ -46,8 +47,9 @@ class SystemDashboardBinding extends Bindings {
     Get.lazyPut(() => UpdateCompanyUseCase(Get.find<ICompanyRepository>()));
     Get.lazyPut(() => DeleteCompanyUseCase(Get.find<ICompanyRepository>()));
 
-    // ── Subscriptions dependencies ────────────────────────────────────────
+    // ── Subscriptions & Users dependencies ──────────────────────────────
     SubscriptionsBinding().dependencies();
+    UserBinding().dependencies();
 
     // ── Subscription-specific UseCases & Mapper ───────────────────────────
     Get.lazyPut(() => GetCompanyOperationsDataUseCase(Get.find()));
